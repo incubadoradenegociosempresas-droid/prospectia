@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>ProspectIA — Vendedor</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#07090F;--s1:#0E1118;--s2:#141820;--s3:#1C2130;--border:#212840;--accent:#6C63FF;--accentd:#6C63FF18;--accentm:#6C63FF40;--green:#00E5A0;--greend:#00E5A015;--hot:#FF3B5C;--warm:#FF9F0A;--cold:#3B9EFF;--new:#A78BFA;--text:#EEF0FF;--muted:#4E5A7A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;max-width:430px;margin:0 auto}
+input,textarea,select{font-family:'Syne',sans-serif;outline:none;color:var(--text);background:none}
+button{font-family:'Syne',sans-serif;cursor:pointer}
+::-webkit-scrollbar{width:0}
+a{text-decoration:none}
+
+/* LOGIN */
+#login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;background:radial-gradient(ellipse at 50% 0%,#6C63FF15 0%,transparent 70%)}
+.logo-wrap{text-align:center;margin-bottom:32px}
+.logo-icon{width:52px;height:52px;background:linear-gradient(135deg,var(--accent),#A78BFA);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 10px}
+.logo-name{font-size:24px;font-weight:800}.logo-name span{color:var(--accent)}
+.logo-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.lcard{width:100%;background:var(--s1);border:1px solid var(--border);border-radius:22px;padding:26px}
+.lfield{margin-bottom:14px}
+.lfield label{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:6px}
+.lfield input{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:12px 13px;font-size:14px;transition:border-color .2s}
+.lfield input:focus{border-color:var(--accent)}
+.btn-login{width:100%;background:linear-gradient(135deg,var(--accent),#A78BFA);border:none;border-radius:13px;padding:14px;color:#fff;font-weight:800;font-size:15px;margin-top:4px;transition:all .2s}
+.btn-login:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 24px #6C63FF35}
+.btn-login:disabled{background:var(--s3);color:var(--muted);transform:none;box-shadow:none}
+.lerr{background:#FF3B5C15;border:1px solid #FF3B5C40;border-radius:9px;padding:9px 13px;font-size:12px;color:var(--hot);margin-bottom:12px;display:none}
+
+/* APP */
+#app{display:none;padding-bottom:82px;min-height:100vh}
+.topbar{background:var(--s1);border-bottom:1px solid var(--border);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.tb-brand{font-size:15px;font-weight:800}.tb-brand span{color:var(--accent)}
+.tb-right{display:flex;align-items:center;gap:8px}
+.avatar{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#A78BFA);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+.btn-out{background:none;border:1px solid var(--border);border-radius:7px;padding:4px 9px;color:var(--muted);font-size:11px}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--s1);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:9px 0 16px;z-index:100}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--muted);padding:0 10px;transition:color .15s}
+.nb.active{color:var(--accent)}
+.nb svg{width:21px;height:21px}
+.nb span{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+
+/* SECTIONS */
+.sec{padding:14px 14px 0;display:none}
+.sec.show{display:block;animation:fu .22s ease}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* UTILS */
+.stitle{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.stitle::after{content:'';flex:1;height:1px;background:var(--border)}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:9px}
+
+/* STATS */
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:16px}
+.sbox{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:11px 6px;text-align:center}
+.sbox .sv{font-size:20px;font-weight:800}
+.sbox .sl{font-size:8px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+/* TEMP BADGES */
+.tbadge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.tb-nuevo{background:#A78BFA20;color:var(--new);border:1px solid #A78BFA40}
+.tb-tibio{background:#FF9F0A20;color:var(--warm);border:1px solid #FF9F0A40}
+.tb-caliente{background:#FF3B5C20;color:var(--hot);border:1px solid #FF3B5C40}
+.tb-frio{background:#3B9EFF20;color:var(--cold);border:1px solid #3B9EFF40}
+
+/* LEAD CARDS */
+.lcard{background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:13px;margin-bottom:9px;transition:border-color .15s}
+.lcard:hover{border-color:var(--accent)}
+.lname{font-size:14px;font-weight:700;margin-bottom:3px}
+.lmeta{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.lactions{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.bxs{padding:4px 9px;border-radius:7px;font-size:11px;font-weight:700;border:1px solid var(--border);background:var(--s2);color:var(--muted);transition:all .15s}
+.bxs:hover{color:var(--text);border-color:var(--accent)}
+.bxs.acc{background:var(--accentd);border-color:var(--accent);color:var(--accent)}
+.bxs.green{background:#25D36615;border-color:#25D36640;color:#25D366}
+.bxs.red{background:#FF3B5C15;border-color:#FF3B5C40;color:var(--hot)}
+
+/* FILTER BTNS */
+.fbtn{padding:4px 11px;border-radius:20px;border:1px solid var(--border);background:var(--s1);color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s}
+.fbtn.active{background:var(--accentd);border-color:var(--accent);color:var(--accent)}
+
+/* MODALS */
+.overlay{position:fixed;inset:0;background:#00000095;z-index:200;display:none;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:var(--s1);border-radius:22px 22px 0 0;padding:22px;width:100%;max-width:430px;max-height:90vh;overflow-y:auto;border-top:1px solid var(--border)}
+.mtitle{font-size:16px;font-weight:800;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.mf{margin-bottom:12px}
+.mf label{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:5px}
+.mf input,.mf select,.mf textarea{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;transition:border-color .2s}
+.mf input:focus,.mf select:focus,.mf textarea:focus{border-color:var(--accent)}
+.mf textarea{resize:vertical;min-height:70px}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btn-save{width:100%;background:linear-gradient(135deg,var(--accent),#A78BFA);border:none;border-radius:11px;padding:13px;color:#fff;font-weight:800;font-size:14px;margin-top:4px}
+.btn-cnl{background:var(--s3);border:1px solid var(--border);border-radius:11px;padding:10px 16px;color:var(--muted);font-size:13px}
+
+/* AGENDA */
+.aitem{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:11px 13px;margin-bottom:7px;display:flex;gap:10px;align-items:flex-start}
+.adot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.atxt{flex:1}
+.atname{font-size:13px;font-weight:600}
+.atmeta{font-size:11px;color:var(--muted);margin-top:2px}
+.acheck{background:none;border:1px solid var(--border);border-radius:7px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.acheck.done{background:var(--greend);border-color:var(--green)}
+.adone{opacity:.4}
+
+/* IA */
+.ia-qbtn{padding:11px;border-radius:11px;border:1px solid var(--border);font-weight:700;font-size:12px;cursor:pointer;transition:all .15s;text-align:left}
+.ai-box{background:var(--s2);border:1px solid var(--accentm);border-radius:13px;padding:13px;font-size:13px;line-height:1.7;position:relative;margin-top:10px}
+.ai-copy-btn{position:absolute;top:9px;right:9px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px}
+
+/* NOTAS */
+#nota-area{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:13px;padding:14px;font-size:13px;line-height:1.8;min-height:320px;color:var(--text);resize:none}
+#nota-area:focus{border-color:var(--accent);outline:none}
+
+/* ENVÍOS */
+.etxt{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:12px 13px;font-size:13px;resize:vertical;color:var(--text)}
+.etxt:focus{border-color:var(--accent);outline:none}
+.echip-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.echip{background:var(--s3);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:10px;color:var(--muted);font-family:'DM Mono',monospace}
+.echip.ok{border-color:var(--green);color:var(--green);background:var(--greend)}
+.echip.bad{border-color:var(--hot);color:var(--hot);background:#FF3B5C10}
+.ecfg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px}
+.ecbox{background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:11px}
+.ecbox label{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:5px}
+.ecbox input{width:100%;background:var(--s3);border:1px solid var(--border);border-radius:7px;padding:7px 9px;font-family:'DM Mono',monospace;font-size:14px}
+.eprog{display:none;margin-bottom:12px}
+.eprog-hd{display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px}
+.eprog-bg{background:var(--s3);border-radius:99px;height:4px;overflow:hidden}
+.eprog-fill{background:linear-gradient(90deg,var(--accent),#A78BFA);height:100%;border-radius:99px;width:0%;transition:width .4s}
+.elog{background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:11px;height:140px;overflow-y:auto;font-family:'DM Mono',monospace;font-size:11px}
+.ele{padding:3px 0;border-bottom:1px solid var(--border);display:flex;gap:7px}
+.elt{color:var(--muted);flex-shrink:0}
+
+/* LOCKED */
+.locked{text-align:center;padding:50px 20px;color:var(--muted)}
+.lock-icon{font-size:32px;margin-bottom:10px}
+.locked h3{font-size:15px;font-weight:700;color:var(--text);margin-bottom:5px}
+.locked p{font-size:12px;line-height:1.6}
+
+/* TOAST */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);padding:9px 18px;border-radius:28px;font-size:12px;font-weight:700;z-index:999;display:none;white-space:nowrap}
+.toast.ok{background:var(--green);color:#000}
+.toast.err{background:var(--hot);color:#fff}
+.toast.info{background:var(--accent);color:#fff}
+
+/* CHAT IA */
+.chat-wrap{display:flex;flex-direction:column;gap:8px;margin-bottom:11px;max-height:300px;overflow-y:auto}
+.cmsg{max-width:84%;padding:10px 12px;border-radius:13px;font-size:12px;line-height:1.6}
+.cmsg.user{background:linear-gradient(135deg,var(--accent),#A78BFA);color:#fff;align-self:flex-end;border-radius:13px 13px 3px 13px}
+.cmsg.ai{background:var(--s2);color:var(--text);align-self:flex-start;border-radius:13px 13px 13px 3px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="logo-wrap">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-name">Prospect<span>IA</span></div>
+    <div class="logo-sub">Asistente inteligente de ventas</div>
+  </div>
+  <div class="lcard">
+    <div class="lerr" id="lerr"></div>
+    <div class="lfield"><label>Correo</label><input type="email" id="lemail" placeholder="tu@correo.com"/></div>
+    <div class="lfield"><label>Contraseña</label><input type="password" id="lpass" placeholder="••••••••"/></div>
+    <button class="btn-login" id="btnlogin" onclick="doLogin()">Entrar →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="tb-brand">Prospect<span>IA</span></div>
+    <div class="tb-right">
+      <span style="font-size:11px;color:var(--muted)" id="tb-vence"></span>
+      <div class="avatar" id="tb-avatar">?</div>
+      <button class="btn-out" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="sec show" id="sec-dash">
+    <div style="padding:4px 0 14px">
+      <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase">Bienvenido,</div>
+      <div style="font-size:20px;font-weight:800" id="dash-nombre">Vendedor</div>
+    </div>
+    <div class="stats4">
+      <div class="sbox"><div class="sv" style="color:var(--new)" id="st-n">0</div><div class="sl">Nuevos</div></div>
+      <div class="sbox"><div class="sv" style="color:var(--warm)" id="st-t">0</div><div class="sl">Tibios</div></div>
+      <div class="sbox"><div class="sv" style="color:var(--hot)" id="st-c">0</div><div class="sl">Calientes</div></div>
+      <div class="sbox"><div class="sv" style="color:var(--cold)" id="st-f">0</div><div class="sl">Fríos</div></div>
+    </div>
+    <div class="stitle">Pendientes hoy</div>
+    <div id="dash-pend"></div>
+    <div class="stitle" style="margin-top:14px">🔥 Calientes</div>
+    <div id="dash-hot"></div>
+  </div>
+
+  <!-- LEADS -->
+  <div class="sec" id="sec-leads">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-size:18px;font-weight:800">Mis Leads</div>
+      <button onclick="openLead()" style="background:linear-gradient(135deg,var(--accent),#A78BFA);border:none;border-radius:9px;padding:7px 14px;color:#fff;font-weight:700;font-size:12px">+ Nuevo</button>
+    </div>
+    <input id="lsearch" placeholder="Buscar…" oninput="renderLeads()" style="width:100%;background:var(--s1);border:1px solid var(--border);border-radius:11px;padding:10px 13px;font-size:13px;color:var(--text);margin-bottom:10px"/>
+    <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px">
+      <button class="fbtn active" onclick="setF('todos',this)">Todos</button>
+      <button class="fbtn" onclick="setF('nuevo',this)">🆕 Nuevos</button>
+      <button class="fbtn" onclick="setF('tibio',this)">⚡ Tibios</button>
+      <button class="fbtn" onclick="setF('caliente',this)">🔥 Calientes</button>
+      <button class="fbtn" onclick="setF('frio',this)">❄️ Fríos</button>
+    </div>
+    <div id="leads-list"></div>
+  </div>
+
+  <!-- AGENDA -->
+  <div class="sec" id="sec-agenda">
+    <div id="agenda-lock" class="locked" style="display:none"><div class="lock-icon">🔒</div><h3>Módulo no activado</h3><p>Contacta a tu administrador para activar la Agenda.</p></div>
+    <div id="agenda-ok">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-size:18px;font-weight:800">Agenda</div>
+        <button onclick="openAgenda()" style="background:linear-gradient(135deg,var(--accent),#A78BFA);border:none;border-radius:9px;padding:7px 14px;color:#fff;font-weight:700;font-size:12px">+ Cita</button>
+      </div>
+      <div class="stitle">Hoy</div><div id="ag-hoy"></div>
+      <div class="stitle" style="margin-top:13px">Próximos</div><div id="ag-prox"></div>
+      <div class="stitle" style="margin-top:13px">Completados</div><div id="ag-done"></div>
+    </div>
+  </div>
+
+  <!-- COACH IA -->
+  <div class="sec" id="sec-ia">
+    <div id="ia-lock" class="locked" style="display:none"><div class="lock-icon">🔒</div><h3>Módulo no activado</h3><p>Contacta a tu administrador para activar el Coach IA.</p></div>
+    <div id="ia-ok">
+      <div style="font-size:18px;font-weight:800;margin-bottom:14px">Coach IA ⚡</div>
+      <div style="background:var(--accentd);border:1px solid var(--accentm);border-radius:13px;padding:13px;margin-bottom:16px">
+        <div style="font-size:10px;color:var(--accent);font-weight:700;margin-bottom:3px">ASISTENTE DE VENTAS</div>
+        <div style="font-size:12px;color:var(--muted)">Genera mensajes por clasificación o pregunta estrategias de cierre.</div>
+      </div>
+      <div class="stitle">Mensaje del día por temperatura</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+        <button class="ia-qbtn" style="background:#A78BFA15;border-color:#A78BFA40;color:var(--new)" onclick="genMsg('nuevo')">🆕 Para Nuevos</button>
+        <button class="ia-qbtn" style="background:#FF9F0A15;border-color:#FF9F0A40;color:var(--warm)" onclick="genMsg('tibio')">⚡ Para Tibios</button>
+        <button class="ia-qbtn" style="background:#FF3B5C15;border-color:#FF3B5C40;color:var(--hot)" onclick="genMsg('caliente')">🔥 Para Calientes</button>
+        <button class="ia-qbtn" style="background:#3B9EFF15;border-color:#3B9EFF40;color:var(--cold)" onclick="genMsg('frio')">❄️ Para Fríos</button>
+      </div>
+      <div id="ia-result" style="display:none">
+        <div class="stitle">Mensaje generado</div>
+        <div class="ai-box" id="ia-msg-txt"><button class="ai-copy-btn" id="ia-copy-btn">📋</button></div>
+      </div>
+      <div class="stitle" style="margin-top:16px">Chat con el Coach</div>
+      <div class="chat-wrap" id="ia-chat"></div>
+      <div style="display:flex;gap:7px">
+        <input id="ia-input" placeholder="Pregunta al coach…" onkeydown="if(event.key==='Enter')sendCoach()" style="flex:1;background:var(--s1);border:1px solid var(--border);border-radius:11px;padding:11px 13px;font-size:13px;color:var(--text)"/>
+        <button onclick="sendCoach()" style="background:linear-gradient(135deg,var(--accent),#A78BFA);border:none;border-radius:11px;width:42px;color:#fff;font-size:16px;font-weight:800">→</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÁS (notas + envíos) -->
+  <div class="sec" id="sec-mas">
+    <div style="font-size:18px;font-weight:800;margin-bottom:14px">Más funciones</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+      <button onclick="setTab('notas')" style="background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:18px;text-align:center;color:var(--text)">
+        <div style="font-size:26px;margin-bottom:6px">📝</div>
+        <div style="font-weight:700;font-size:13px">Mis Notas</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">Apuntes rápidos</div>
+      </button>
+      <button onclick="setTab('envios')" style="background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:18px;text-align:center;color:var(--text)">
+        <div style="font-size:26px;margin-bottom:6px">📲</div>
+        <div style="font-weight:700;font-size:13px">Envíos Masivos</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">WhatsApp masivo</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- NOTAS -->
+  <div class="sec" id="sec-notas">
+    <div id="notas-lock" class="locked" style="display:none"><div class="lock-icon">🔒</div><h3>Módulo no activado</h3><p>Contacta a tu administrador para activar Notas.</p></div>
+    <div id="notas-ok">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <button onclick="setTab('mas')" style="background:none;border:none;color:var(--muted);font-size:13px">← Volver</button>
+        <div style="font-size:17px;font-weight:800">Mis Notas</div>
+        <button onclick="saveNota()" style="background:linear-gradient(135deg,var(--accent),#A78BFA);border:none;border-radius:9px;padding:7px 14px;color:#fff;font-weight:700;font-size:12px">💾 Guardar</button>
+      </div>
+      <textarea id="nota-area" placeholder="Escribe tus notas, observaciones de clientes, ideas…"></textarea>
+      <div style="font-size:10px;color:var(--muted);text-align:right;margin-top:6px" id="nota-ts">Sin cambios guardados</div>
+    </div>
+  </div>
+
+  <!-- ENVÍOS -->
+  <div class="sec" id="sec-envios">
+    <div id="envios-lock" class="locked" style="display:none"><div class="lock-icon">🔒</div><h3>Módulo no activado</h3><p>Contacta a tu administrador para activar Envíos Masivos.</p></div>
+    <div id="envios-ok">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <button onclick="setTab('mas')" style="background:none;border:none;color:var(--muted);font-size:13px">←</button>
+        <div style="font-size:17px;font-weight:800">Envíos Masivos</div>
+      </div>
+      <div style="background:#FF9F0A12;border:1px solid #FF9F0A35;border-radius:11px;padding:11px 13px;margin-bottom:13px;font-size:11px;color:var(--warm)">⚠️ <strong>Riesgo de bloqueo.</strong> Usa intervalos largos y listas moderadas.</div>
+      <div class="stitle">Números (separados por coma)</div>
+      <textarea class="etxt" id="e-nums" placeholder="4771234567, 4779876543, …" oninput="parseEnvNums()" style="min-height:80px;margin-bottom:4px"></textarea>
+      <div class="echip-wrap" id="e-chips"></div>
+      <div style="font-size:11px;color:var(--muted);margin:5px 0 12px" id="e-count">0 números</div>
+      <div class="stitle">Mensaje</div>
+      <textarea class="etxt" id="e-msg" placeholder="Escribe el mensaje…" style="min-height:110px;margin-bottom:13px"></textarea>
+      <div class="ecfg">
+        <div class="ecbox"><label>Espera mín (seg)</label><input type="number" id="e-min" value="8" min="3"/></div>
+        <div class="ecbox"><label>Espera máx (seg)</label><input type="number" id="e-max" value="20" min="5"/></div>
+      </div>
+      <div class="eprog" id="e-prog">
+        <div class="eprog-hd"><span style="font-weight:600">Enviando…</span><span id="e-pcnt" style="font-family:'DM Mono',monospace">0/0</span></div>
+        <div class="eprog-bg"><div class="eprog-fill" id="e-pfill"></div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button id="e-btngo" onclick="startEnvio()" style="flex:1;background:linear-gradient(90deg,#25D366,#128C7E);border:none;border-radius:11px;padding:13px;color:#fff;font-weight:800;font-size:13px">📲 Iniciar envío</button>
+        <button id="e-btnstop" onclick="stopEnvio()" style="display:none;background:#FF3B5C20;border:1px solid #FF3B5C50;border-radius:11px;padding:13px 16px;color:var(--hot);font-weight:700;font-size:12px">⛔ Detener</button>
+      </div>
+      <div class="elog" id="e-log"><div style="color:var(--muted);text-align:center;padding:30px 0;font-size:11px">El log aparece aquí</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Lead -->
+<div class="overlay" id="m-lead">
+  <div class="modal">
+    <div class="mtitle"><span id="ml-title">Nuevo Lead</span><button onclick="closeM('m-lead')" style="background:none;border:none;color:var(--muted);font-size:18px">✕</button></div>
+    <input type="hidden" id="ml-id"/>
+    <div class="mf"><label>Nombre completo</label><input type="text" id="ml-nombre" placeholder="Juan Pérez"/></div>
+    <div class="mrow">
+      <div class="mf"><label>Teléfono WA</label><input type="tel" id="ml-tel" placeholder="4771234567"/></div>
+      <div class="mf"><label>Temperatura</label>
+        <select id="ml-temp"><option value="nuevo">🆕 Nuevo</option><option value="tibio">⚡ Tibio</option><option value="caliente">🔥 Caliente</option><option value="frio">❄️ Frío</option></select>
+      </div>
+    </div>
+    <div class="mf"><label>Producto / Servicio de interés</label><input type="text" id="ml-prod" placeholder="Ej: Seguro de vida, Capacitación…"/></div>
+    <div class="mf"><label>Fuente</label>
+      <select id="ml-fuente"><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="referido">Referido</option><option value="llamada">Llamada</option><option value="otro">Otro</option></select>
+    </div>
+    <div class="mrow">
+      <div class="mf"><label>Próximo contacto</label><input type="date" id="ml-fecha"/></div>
+      <div class="mf"><label>Valor estimado ($)</label><input type="number" id="ml-valor" placeholder="0"/></div>
+    </div>
+    <div class="mf"><label>Notas</label><textarea id="ml-notas" placeholder="Observaciones…"></textarea></div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn-cnl" onclick="closeM('m-lead')">Cancelar</button>
+      <button class="btn-save" onclick="saveLead()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Agenda -->
+<div class="overlay" id="m-agenda">
+  <div class="modal">
+    <div class="mtitle"><span>Nueva actividad</span><button onclick="closeM('m-agenda')" style="background:none;border:none;color:var(--muted);font-size:18px">✕</button></div>
+    <div class="mf"><label>Título</label><input type="text" id="ma-titulo" placeholder="Ej: Llamada con Carlos"/></div>
+    <div class="mrow">
+      <div class="mf"><label>Fecha</label><input type="date" id="ma-fecha"/></div>
+      <div class="mf"><label>Hora</label><input type="time" id="ma-hora"/></div>
+    </div>
+    <div class="mf"><label>Tipo</label>
+      <select id="ma-tipo"><option value="llamada">📞 Llamada</option><option value="cita">🤝 Cita</option><option value="videollamada">💻 Videollamada</option><option value="whatsapp">💬 WhatsApp</option><option value="otro">📌 Otro</option></select>
+    </div>
+    <div class="mf"><label>Lead relacionado</label><select id="ma-lead"><option value="">Sin lead</option></select></div>
+    <div class="mf"><label>Notas</label><textarea id="ma-notas" style="min-height:55px" placeholder="Detalles…"></textarea></div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn-cnl" onclick="closeM('m-agenda')">Cancelar</button>
+      <button class="btn-save" onclick="saveAgenda()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Ver Lead -->
+<div class="overlay" id="m-view">
+  <div class="modal">
+    <div class="mtitle"><span id="mv-nombre">Lead</span><button onclick="closeM('m-view')" style="background:none;border:none;color:var(--muted);font-size:18px">✕</button></div>
+    <div id="mv-content"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="nb active" id="nb-dash" onclick="setTab('dash')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Inicio</span></button>
+  <button class="nb" id="nb-leads" onclick="setTab('leads')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span>Leads</span></button>
+  <button class="nb" id="nb-agenda" onclick="setTab('agenda')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Agenda</span></button>
+  <button class="nb" id="nb-ia" onclick="setTab('ia')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>Coach IA</span></button>
+  <button class="nb" id="nb-mas" onclick="setTab('mas')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+    <span>Más</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SURL='https://txsxvzklrwugezdirjld.supabase.co';
+const SKEY='sb_publishable_LM6bM3xHDAHQQLju9IlTDg_T3baR80O';
+const sb=supabase.createClient(SURL,SKEY);
+
+let CU=null, leads=[], agenda=[], coachMsgs=[], curFilter='todos';
+let eNums=[], eSending=false, eStop=false;
+// módulos por defecto — se sobreescriben desde BD
+let MOD={crm:true,agenda:true,ia:true,notas:true,envios:true};
+
+// ── AUTH ──
+async function doLogin(){
+  const email=document.getElementById('lemail').value.trim().toLowerCase();
+  const pass=document.getElementById('lpass').value.trim();
+  const btn=document.getElementById('btnlogin');
+  setErr('');
+  if(!email||!pass){setErr('Ingresa correo y contraseña.');return;}
+  btn.textContent='Verificando…';btn.disabled=true;
+  try{
+    const today=new Date().toISOString().slice(0,10);
+    const{data,error}=await sb.from('usuarios_prospectia').select('*').eq('email',email).eq('password',pass).single();
+    btn.textContent='Entrar →';btn.disabled=false;
+    if(error||!data){setErr('Correo o contraseña incorrectos.');return;}
+    if(!data.activo){setErr('Cuenta inactiva. Contacta al administrador.');return;}
+    if(data.fecha_vencimiento<today){setErr('Suscripción vencida el '+fmt(data.fecha_vencimiento)+'.');return;}
+    if(data.rol!=='vendedor'){setErr('Acceso no autorizado para este rol.');return;}
+    const dev=getDev();
+    if(data.dispositivo_id&&data.dispositivo_id!==dev){setErr('Cuenta activa en otro dispositivo. Contacta al admin.');return;}
+    await sb.from('usuarios_prospectia').update({dispositivo_id:dev}).eq('id',data.id);
+    localStorage.setItem('pia_s',email);
+    CU=data;
+    if(data.modulos)MOD={...MOD,...data.modulos};
+    launch(data);
+  }catch(e){btn.textContent='Entrar →';btn.disabled=false;setErr('Error de conexión.');}
+}
+function setErr(m){const e=document.getElementById('lerr');e.textContent=m;e.style.display=m?'block':'none';}
+
+async function doLogout(){
+  if(CU)await sb.from('usuarios_prospectia').update({dispositivo_id:null}).eq('id',CU.id);
+  localStorage.removeItem('pia_s');CU=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login').style.display='flex';
+}
+
+async function launch(u){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('dash-nombre').textContent=u.nombre.split(' ')[0];
+  document.getElementById('tb-avatar').textContent=u.nombre[0].toUpperCase();
+  document.getElementById('tb-vence').textContent='Vence: '+fmt(u.fecha_vencimiento);
+  applyMod();
+  await loadLeads();
+  await loadAgenda();
+  loadNota();
+}
+
+function applyMod(){
+  const show=(id,on)=>{document.getElementById(id+'ok').style.display=on?'block':'none';document.getElementById(id+'lock').style.display=on?'none':'block';};
+  show('agenda-',MOD.agenda);
+  show('ia-',MOD.ia);
+  show('notas-',MOD.notas);
+  show('envios-',MOD.envios);
+}
+
+window.onload=async()=>{
+  document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  const s=localStorage.getItem('pia_s');if(!s)return;
+  const today=new Date().toISOString().slice(0,10);
+  try{
+    const{data}=await sb.from('usuarios_prospectia').select('*').eq('email',s).single();
+    if(data&&data.activo&&data.fecha_vencimiento>=today&&data.rol==='vendedor'){CU=data;if(data.modulos)MOD={...MOD,...data.modulos};launch(data);}
+    else localStorage.removeItem('pia_s');
+  }catch(e){localStorage.removeItem('pia_s');}
+};
+
+// ── LEADS ──
+async function loadLeads(){
+  const{data}=await sb.from('leads').select('*').eq('vendedor_id',CU.id).order('created_at',{ascending:false});
+  leads=data||[];
+  renderStats();renderDash();renderLeads();
+  // fill lead selector in agenda modal
+  const sel=document.getElementById('ma-lead');
+  sel.innerHTML='<option value="">Sin lead</option>'+leads.map(l=>`<option value="${l.id}">${l.nombre}</option>`).join('');
+}
+
+function renderStats(){
+  ['nuevo','tibio','caliente','frio'].forEach(t=>{
+    document.getElementById('st-'+t[0]).textContent=leads.filter(l=>l.temperatura===t).length;
+  });
+}
+
+function renderDash(){
+  const today=new Date().toISOString().slice(0,10);
+  const pend=leads.filter(l=>l.proximo_contacto&&l.proximo_contacto<=today);
+  const hot=leads.filter(l=>l.temperatura==='caliente');
+  document.getElementById('dash-pend').innerHTML=pend.length?pend.map(miniCard).join(''):'<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px">Sin pendientes hoy 🎉</div>';
+  document.getElementById('dash-hot').innerHTML=hot.length?hot.map(miniCard).join(''):'<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px">Sin leads calientes aún</div>';
+}
+
+function miniCard(l){
+  const tc={nuevo:'var(--new)',tibio:'var(--warm)',caliente:'var(--hot)',frio:'var(--cold)'}[l.temperatura]||'var(--muted)';
+  return`<div class="lcard" style="border-left:3px solid ${tc}" onclick="viewLead('${l.id}')">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="lname">${l.nombre}</div>
+      <span class="tbadge tb-${l.temperatura}">${tLabel(l.temperatura)}</span>
+    </div>
+    <div class="lmeta"><span>📦 ${l.producto||'—'}</span>${l.telefono?`<span>📱 ${l.telefono}</span>`:''}</div>
+  </div>`;
+}
+
+function renderLeads(){
+  const q=document.getElementById('lsearch').value.toLowerCase();
+  let list=leads;
+  if(curFilter!=='todos')list=list.filter(l=>l.temperatura===curFilter);
+  if(q)list=list.filter(l=>l.nombre.toLowerCase().includes(q)||(l.producto||'').toLowerCase().includes(q));
+  const el=document.getElementById('leads-list');
+  if(!list.length){el.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:28px">Sin leads</div>';return;}
+  const tc={nuevo:'var(--new)',tibio:'var(--warm)',caliente:'var(--hot)',frio:'var(--cold)'};
+  el.innerHTML=list.map(l=>`
+    <div class="lcard" style="border-left:3px solid ${tc[l.temperatura]||'var(--muted)'}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div class="lname">${l.nombre}</div>
+          <div class="lmeta">
+            <span>📦 ${l.producto||'—'}</span>
+            <span>📍 ${l.fuente||'—'}</span>
+            ${l.valor?`<span style="color:var(--green)">$${Number(l.valor).toLocaleString('es-MX')}</span>`:''}
+          </div>
+        </div>
+        <span class="tbadge tb-${l.temperatura}">${tLabel(l.temperatura)}</span>
+      </div>
+      ${l.notas?`<div style="font-size:11px;color:var(--muted);margin-top:7px;line-height:1.5">${l.notas}</div>`:''}
+      ${l.proximo_contacto?`<div style="font-size:10px;color:var(--warm);margin-top:5px">📅 Contactar: ${fmt(l.proximo_contacto)}</div>`:''}
+      <div class="lactions">
+        <button class="bxs acc" onclick="viewLead('${l.id}')">Ver</button>
+        <button class="bxs" onclick="editLead('${l.id}')">✏️</button>
+        ${l.telefono?`<a href="https://wa.me/52${l.telefono}" target="_blank"><button class="bxs green">💬 WA</button></a>`:''}
+        ${l.telefono?`<a href="tel:${l.telefono}"><button class="bxs">📞</button></a>`:''}
+        <button class="bxs red" onclick="delLead('${l.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function setF(f,el){curFilter=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderLeads();}
+
+function openLead(lead=null){
+  document.getElementById('ml-id').value=lead?.id||'';
+  document.getElementById('ml-title').textContent=lead?'Editar Lead':'Nuevo Lead';
+  document.getElementById('ml-nombre').value=lead?.nombre||'';
+  document.getElementById('ml-tel').value=lead?.telefono||'';
+  document.getElementById('ml-temp').value=lead?.temperatura||'nuevo';
+  document.getElementById('ml-prod').value=lead?.producto||'';
+  document.getElementById('ml-fuente').value=lead?.fuente||'whatsapp';
+  document.getElementById('ml-fecha').value=lead?.proximo_contacto||'';
+  document.getElementById('ml-valor').value=lead?.valor||'';
+  document.getElementById('ml-notas').value=lead?.notas||'';
+  document.getElementById('m-lead').classList.add('show');
+}
+function editLead(id){openLead(leads.find(l=>l.id===id));}
+
+async function saveLead(){
+  const id=document.getElementById('ml-id').value;
+  const nombre=document.getElementById('ml-nombre').value.trim();
+  if(!nombre){showToast('El nombre es obligatorio','err');return;}
+  const p={nombre,telefono:document.getElementById('ml-tel').value.trim(),temperatura:document.getElementById('ml-temp').value,producto:document.getElementById('ml-prod').value.trim(),fuente:document.getElementById('ml-fuente').value,notas:document.getElementById('ml-notas').value.trim()||null,proximo_contacto:document.getElementById('ml-fecha').value||null,valor:document.getElementById('ml-valor').value?Number(document.getElementById('ml-valor').value):null,vendedor_id:CU.id,empresa_id:CU.empresa_id||null};
+  const{error}=id?await sb.from('leads').update(p).eq('id',id):await sb.from('leads').insert([p]);
+  if(error){showToast('Error: '+error.message,'err');return;}
+  showToast(id?'Lead actualizado ✓':'Lead agregado ✓','ok');
+  closeM('m-lead');loadLeads();
+}
+
+async function delLead(id){
+  if(!confirm('¿Eliminar este lead?'))return;
+  await sb.from('leads').delete().eq('id',id);
+  showToast('Lead eliminado','info');loadLeads();
+}
+
+function viewLead(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  document.getElementById('mv-nombre').textContent=l.nombre;
+  document.getElementById('mv-content').innerHTML=`
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">
+      <span class="tbadge tb-${l.temperatura}">${tLabel(l.temperatura)}</span>
+      <span style="font-size:10px;background:var(--s2);border:1px solid var(--border);border-radius:20px;padding:2px 9px;color:var(--muted)">📍 ${l.fuente||'—'}</span>
+    </div>
+    ${l.telefono?`<div style="margin-bottom:10px"><div style="font-size:10px;color:var(--muted);margin-bottom:3px">TELÉFONO</div><a href="https://wa.me/52${l.telefono}" target="_blank" style="color:var(--green);font-size:15px;font-weight:700">📱 ${l.telefono}</a></div>`:''}
+    ${l.producto?`<div style="margin-bottom:10px"><div style="font-size:10px;color:var(--muted);margin-bottom:3px">INTERÉS</div><div style="font-size:13px">${l.producto}</div></div>`:''}
+    ${l.valor?`<div style="margin-bottom:10px"><div style="font-size:10px;color:var(--muted);margin-bottom:3px">VALOR</div><div style="font-size:18px;font-weight:800;color:var(--green)">$${Number(l.valor).toLocaleString('es-MX')}</div></div>`:''}
+    ${l.notas?`<div style="margin-bottom:10px"><div style="font-size:10px;color:var(--muted);margin-bottom:3px">NOTAS</div><div style="font-size:12px;color:var(--muted);line-height:1.6">${l.notas}</div></div>`:''}
+    ${l.proximo_contacto?`<div style="background:var(--accentd);border:1px solid var(--accentm);border-radius:10px;padding:10px 12px;margin-bottom:12px"><div style="font-size:10px;color:var(--accent)">PRÓXIMO CONTACTO</div><div style="font-size:14px;font-weight:700">${fmt(l.proximo_contacto)}</div></div>`:''}
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="bxs acc" onclick="editLead('${l.id}');closeM('m-view')">✏️ Editar</button>
+      ${l.telefono?`<a href="https://wa.me/52${l.telefono}" target="_blank"><button class="bxs green">💬 WhatsApp</button></a>`:''}
+      ${l.telefono?`<a href="tel:${l.telefono}"><button class="bxs">📞 Llamar</button></a>`:''}
+    </div>`;
+  document.getElementById('m-view').classList.add('show');
+}
+
+// ── AGENDA ──
+async function loadAgenda(){
+  const{data}=await sb.from('agenda_prospectia').select('*').eq('vendedor_id',CU.id).order('fecha',{ascending:true});
+  agenda=data||[];renderAgenda();
+}
+
+function renderAgenda(){
+  const today=new Date().toISOString().slice(0,10);
+  const hoy=agenda.filter(a=>a.fecha===today&&!a.done);
+  const prox=agenda.filter(a=>a.fecha>today&&!a.done);
+  const done=agenda.filter(a=>a.done).slice(0,5);
+  const tC={llamada:'#3B9EFF',cita:'#00E5A0',videollamada:'#A78BFA',whatsapp:'#25D366',otro:'var(--muted)'};
+  const rend=(items,empty)=>items.length?items.map(a=>{
+    const lead=leads.find(l=>l.id===a.lead_id);
+    return`<div class="aitem ${a.done?'adone':''}">
+      <div class="adot" style="background:${tC[a.tipo]||'var(--muted)'}"></div>
+      <div class="atxt"><div class="atname">${a.titulo}</div>
+        <div class="atmeta">${a.hora||''} ${lead?'· '+lead.nombre:''} · ${a.tipo}</div>
+        ${a.notas?`<div style="font-size:10px;color:var(--muted);margin-top:2px">${a.notas}</div>`:''}
+      </div>
+      <button class="acheck ${a.done?'done':''}" onclick="toggleAg('${a.id}')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${a.done?'var(--green)':'var(--muted)'}" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
+    </div>`;
+  }).join(''):`<div style="color:var(--muted);font-size:11px;padding:8px 0">${empty}</div>`;
+  document.getElementById('ag-hoy').innerHTML=rend(hoy,'Sin actividades hoy');
+  document.getElementById('ag-prox').innerHTML=rend(prox,'Sin próximas actividades');
+  document.getElementById('ag-done').innerHTML=rend(done,'Sin completados');
+}
+
+function openAgenda(){document.getElementById('m-agenda').classList.add('show');}
+
+async function saveAgenda(){
+  const titulo=document.getElementById('ma-titulo').value.trim();
+  const fecha=document.getElementById('ma-fecha').value;
+  if(!titulo||!fecha){showToast('Título y fecha son obligatorios','err');return;}
+  const p={titulo,fecha,hora:document.getElementById('ma-hora').value||null,tipo:document.getElementById('ma-tipo').value,lead_id:document.getElementById('ma-lead').value||null,notas:document.getElementById('ma-notas').value.trim()||null,vendedor_id:CU.id,empresa_id:CU.empresa_id||null,done:false};
+  const{error}=await sb.from('agenda_prospectia').insert([p]);
+  if(error){showToast('Error: '+error.message,'err');return;}
+  showToast('Actividad agregada ✓','ok');closeM('m-agenda');loadAgenda();
+}
+
+async function toggleAg(id){
+  const a=agenda.find(x=>x.id===id);if(!a)return;
+  await sb.from('agenda_prospectia').update({done:!a.done}).eq('id',id);
+  loadAgenda();
+}
+
+// ── IA ──
+async function genMsg(temp){
+  showToast('Generando mensaje…','info');
+  document.getElementById('ia-result').style.display='none';
+  const sys='Eres experto en ventas B2B en México. Genera mensajes de WhatsApp cortos, persuasivos y naturales. Solo el mensaje, sin explicaciones ni comillas.';
+  const tipos={nuevo:'presentación y primer contacto amigable',tibio:'seguimiento con valor agregado y pregunta abierta',caliente:'cierre con urgencia leve y propuesta concreta',frio:'reactivación sorpresiva con gancho de valor'};
+  const prompt=`Genera un mensaje de WhatsApp para mandar hoy a un lead clasificado como "${temp}". Tipo: ${tipos[temp]}. Contexto: vendedor mexicano B2B.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,system:sys,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    const msg=d.content?.[0]?.text||'Error al generar.';
+    const box=document.getElementById('ia-msg-txt');
+    box.innerHTML=msg.replace(/\n/g,'<br/>')+`<button class="ai-copy-btn" onclick="copyTxt(\`${msg.replace(/`/g,"'").replace(/\n/g,'\\n')}\`)">📋</button>`;
+    document.getElementById('ia-result').style.display='block';
+  }catch(e){showToast('Error de conexión','err');}
+}
+
+async function sendCoach(){
+  const input=document.getElementById('ia-input');
+  const q=input.value.trim();if(!q)return;
+  input.value='';
+  coachMsgs.push({role:'user',text:q});
+  renderCoach();
+  const sys='Eres SalesCoach IA, experto en ventas B2B México. Das scripts concretos, manejo de objeciones y estrategias de cierre. Sin motivación genérica. Respuestas cortas.';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:sys,messages:coachMsgs.map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}))})});
+    const d=await r.json();
+    coachMsgs.push({role:'ai',text:d.content?.[0]?.text||'Error.'});
+    renderCoach();
+  }catch(e){coachMsgs.push({role:'ai',text:'Error de conexión.'});renderCoach();}
+}
+
+function renderCoach(){
+  const el=document.getElementById('ia-chat');
+  el.innerHTML=coachMsgs.map(m=>`<div style="display:flex;justify-content:${m.role==='user'?'flex-end':'flex-start'}"><div class="cmsg ${m.role==='user'?'user':'ai'}">${m.text.replace(/\n/g,'<br/>')}</div></div>`).join('');
+  el.scrollTop=el.scrollHeight;
+}
+
+// ── NOTAS ──
+function loadNota(){const s=localStorage.getItem('pia_nota_'+CU?.id);if(s)document.getElementById('nota-area').value=s;}
+function saveNota(){
+  localStorage.setItem('pia_nota_'+CU?.id,document.getElementById('nota-area').value);
+  document.getElementById('nota-ts').textContent='Guardado ✓ — '+new Date().toLocaleTimeString('es-MX');
+  showToast('Nota guardada ✓','ok');
+}
+
+// ── ENVÍOS MASIVOS ──
+function parseEnvNums(){
+  const raw=document.getElementById('e-nums').value;
+  const parts=raw.split(',').map(s=>s.trim()).filter(Boolean);
+  eNums=[];
+  const chips=document.getElementById('e-chips');chips.innerHTML='';
+  parts.forEach(n=>{
+    const clean=n.replace(/\D/g,'');const valid=clean.length>=10&&clean.length<=15;
+    eNums.push({clean,valid});
+    const c=document.createElement('div');c.className='echip '+(valid?'ok':'bad');c.textContent=clean||n;chips.appendChild(c);
+  });
+  const v=eNums.filter(n=>n.valid).length;
+  document.getElementById('e-count').textContent=`${v} válidos · ${eNums.filter(n=>!n.valid).length} inválidos`;
+}
+
+async function startEnvio(){
+  const valid=eNums.filter(n=>n.valid);
+  const msg=document.getElementById('e-msg').value.trim();
+  const dmin=parseInt(document.getElementById('e-min').value)||8;
+  const dmax=parseInt(document.getElementById('e-max').value)||20;
+  if(!valid.length){showToast('Sin números válidos','err');return;}
+  if(!msg){showToast('Escribe el mensaje','err');return;}
+  eSending=true;eStop=false;
+  document.getElementById('e-btngo').disabled=true;
+  document.getElementById('e-btnstop').style.display='block';
+  document.getElementById('e-prog').style.display='block';
+  document.getElementById('e-log').innerHTML='';
+  eLog('info',`Iniciando envío a ${valid.length} contactos…`);
+  for(let i=0;i<valid.length;i++){
+    if(eStop){eLog('warn','⛔ Detenido.');break;}
+    document.getElementById('e-pfill').style.width=Math.round((i/valid.length)*100)+'%';
+    document.getElementById('e-pcnt').textContent=`${i}/${valid.length}`;
+    window.open(`https://wa.me/52${valid[i].clean}?text=${encodeURIComponent(msg)}`,'_blank');
+    eLog('ok',`✓ +52${valid[i].clean}`);
+    const w=Math.floor(Math.random()*(dmax-dmin+1))+dmin;
+    eLog('info',`⏱ ${w}s…`);
+    await new Promise(r=>setTimeout(r,w*1000));
+  }
+  if(!eStop){document.getElementById('e-pfill').style.width='100%';eLog('ok','✅ Completado.');}
+  eSending=false;document.getElementById('e-btngo').disabled=false;document.getElementById('e-btnstop').style.display='none';
+}
+function stopEnvio(){eStop=true;eSending=false;document.getElementById('e-btngo').disabled=false;document.getElementById('e-btnstop').style.display='none';}
+function eLog(type,msg){
+  const box=document.getElementById('e-log');const t=new Date().toTimeString().slice(0,8);
+  const d=document.createElement('div');d.className='ele';
+  const c={ok:'var(--green)',err:'var(--hot)',warn:'var(--warm)',info:'var(--cold)'};
+  d.innerHTML=`<span class="elt">${t}</span><span style="color:${c[type]||'var(--muted)'}">${msg}</span>`;
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+
+// ── UTILS ──
+function setTab(t){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('show'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+t).classList.add('show');
+  const nb=document.getElementById('nb-'+t);if(nb)nb.classList.add('active');
+  // nav activo para sub-tabs
+  if(t==='notas'||t==='envios'){document.getElementById('nb-mas').classList.add('active');}
+}
+function closeM(id){document.getElementById(id).classList.remove('show');}
+function copyTxt(txt){navigator.clipboard.writeText(txt);showToast('Copiado ✓','ok');}
+function showToast(msg,type='ok'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function getDev(){let d=localStorage.getItem('pia_dev');if(!d){d='dev_'+Math.random().toString(36).slice(2);localStorage.setItem('pia_dev',d);}return d;}
+function tLabel(t){return{nuevo:'🆕 Nuevo',tibio:'⚡ Tibio',caliente:'🔥 Caliente',frio:'❄️ Frío'}[t]||t;}
+function fmt(d){if(!d)return'—';const[y,m,day]=d.split('-');return`${day}/${m}/${y}`;}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');}));
+</script>
+</body>
+</html>

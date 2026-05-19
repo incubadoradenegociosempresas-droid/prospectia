@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>ProspectIA — Gerente</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#07090F;--s1:#0E1118;--s2:#141820;--s3:#1C2130;--border:#212840;--accent:#00C2A8;--accentd:#00C2A815;--accentm:#00C2A840;--green:#00E5A0;--greend:#00E5A015;--hot:#FF3B5C;--warm:#FF9F0A;--cold:#3B9EFF;--new:#A78BFA;--text:#EEF0FF;--muted:#4E5A7A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;max-width:480px;margin:0 auto}
+input,select,textarea{font-family:'Syne',sans-serif;outline:none;color:var(--text)}
+button{font-family:'Syne',sans-serif;cursor:pointer}
+::-webkit-scrollbar{width:0}
+
+#login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;background:radial-gradient(ellipse at 50% 0%,#00C2A815 0%,transparent 70%)}
+.logo-wrap{text-align:center;margin-bottom:28px}
+.logo-icon{width:50px;height:50px;background:linear-gradient(135deg,var(--accent),#00E5A0);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 10px}
+.logo-name{font-size:22px;font-weight:800}.logo-name span{color:var(--accent)}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.role-badge{display:inline-block;margin-top:8px;background:#00C2A820;border:1px solid #00C2A840;border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700;color:var(--accent)}
+.lcard{width:100%;background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:24px}
+.lf{margin-bottom:13px}
+.lf label{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:5px}
+.lf input{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:12px 13px;font-size:14px;transition:border-color .2s}
+.lf input:focus{border-color:var(--accent)}
+.btn-login{width:100%;background:linear-gradient(135deg,var(--accent),#00E5A0);border:none;border-radius:12px;padding:14px;color:#000;font-weight:800;font-size:15px;margin-top:4px;transition:all .2s}
+.btn-login:hover:not(:disabled){transform:translateY(-1px)}
+.btn-login:disabled{background:var(--s3);color:var(--muted);transform:none}
+.lerr{background:#FF3B5C15;border:1px solid #FF3B5C40;border-radius:9px;padding:9px 13px;font-size:12px;color:var(--hot);margin-bottom:11px;display:none}
+
+#app{display:none;padding-bottom:82px}
+.topbar{background:var(--s1);border-bottom:1px solid var(--border);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.tb-left{display:flex;align-items:center;gap:10px}
+.tb-brand{font-size:15px;font-weight:800}.tb-brand span{color:var(--accent)}
+.tb-role{background:var(--accentd);border:1px solid var(--accentm);border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700;color:var(--accent)}
+.btn-out{background:none;border:1px solid var(--border);border-radius:7px;padding:4px 9px;color:var(--muted);font-size:11px}
+
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--s1);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:9px 0 16px;z-index:100}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--muted);padding:0 10px;transition:color .15s}
+.nb.active{color:var(--accent)}
+.nb svg{width:21px;height:21px}
+.nb span{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+
+.sec{padding:14px;display:none}
+.sec.show{display:block;animation:fu .2s ease}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.stitle{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.stitle::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* STATS */
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+.sbox{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center}
+.sbox .sv{font-size:20px;font-weight:800}
+.sbox .sl{font-size:8px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+/* VENDEDOR CARDS */
+.vcard{background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:9px}
+.vcard-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.vname{font-size:14px;font-weight:700}
+.vmeta{font-size:11px;color:var(--muted);margin-top:2px}
+.v-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.vsbox{background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:8px 5px;text-align:center}
+.vsbox .vsv{font-size:16px;font-weight:800}
+.vsbox .vsl{font-size:8px;color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+
+/* LEAD MINI */
+.lmini{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.lmini-name{font-size:13px;font-weight:600}
+.lmini-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.tbadge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700}
+.tb-nuevo{background:#A78BFA20;color:var(--new);border:1px solid #A78BFA40}
+.tb-tibio{background:#FF9F0A20;color:var(--warm);border:1px solid #FF9F0A40}
+.tb-caliente{background:#FF3B5C20;color:var(--hot);border:1px solid #FF3B5C40}
+.tb-frio{background:#3B9EFF20;color:var(--cold);border:1px solid #3B9EFF40}
+
+/* REPORTES */
+.rcard{background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:9px}
+.rbar-wrap{margin-top:8px}
+.rbar-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px}
+.rbar-bg{background:var(--s3);border-radius:99px;height:6px;overflow:hidden}
+.rbar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#00E5A0);transition:width .6s}
+
+/* MODALS */
+.overlay{position:fixed;inset:0;background:#00000095;z-index:200;display:none;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:var(--s1);border-radius:22px 22px 0 0;padding:22px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;border-top:1px solid var(--border)}
+.mtitle{font-size:16px;font-weight:800;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.mf{margin-bottom:12px}
+.mf label{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:5px}
+.mf input,.mf select,.mf textarea{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;transition:border-color .2s}
+.mf input:focus,.mf select:focus{border-color:var(--accent)}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btn-save{width:100%;background:linear-gradient(135deg,var(--accent),#00E5A0);border:none;border-radius:11px;padding:13px;color:#000;font-weight:800;font-size:14px;margin-top:4px}
+.btn-cnl{background:var(--s3);border:1px solid var(--border);border-radius:11px;padding:10px 16px;color:var(--muted);font-size:13px}
+
+/* MÓDULOS */
+.mod-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border)}
+.mod-info .mn{font-size:13px;font-weight:600}
+.mod-info .md{font-size:11px;color:var(--muted)}
+.toggle{position:relative;width:40px;height:22px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--s3);border-radius:11px;transition:.3s}
+.slider:before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+input:checked+.slider{background:var(--accent)}
+input:checked+.slider:before{transform:translateX(18px)}
+
+/* SCOREBOARD */
+.rank-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.rank-num{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.rank-1{background:linear-gradient(135deg,#FFD700,#FFA500);color:#000}
+.rank-2{background:linear-gradient(135deg,#C0C0C0,#A0A0A0);color:#000}
+.rank-3{background:linear-gradient(135deg,#CD7F32,#A0522D);color:#fff}
+.rank-n{background:var(--s3);color:var(--muted)}
+
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);padding:9px 18px;border-radius:28px;font-size:12px;font-weight:700;z-index:999;display:none;white-space:nowrap}
+.toast.ok{background:var(--green);color:#000}
+.toast.err{background:var(--hot);color:#fff}
+.toast.info{background:var(--accent);color:#000}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="logo-wrap">
+    <div class="logo-icon">👔</div>
+    <div class="logo-name">Prospect<span>IA</span></div>
+    <div class="logo-sub">Panel de Gerente</div>
+    <div class="role-badge">GERENTE</div>
+  </div>
+  <div class="lcard">
+    <div class="lerr" id="lerr"></div>
+    <div class="lf"><label>Correo</label><input type="email" id="lemail" placeholder="gerente@empresa.com"/></div>
+    <div class="lf"><label>Contraseña</label><input type="password" id="lpass" placeholder="••••••••"/></div>
+    <button class="btn-login" id="btnlogin" onclick="doLogin()">Acceder →</button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-brand">Prospect<span>IA</span></div>
+      <div class="tb-role">GERENTE</div>
+    </div>
+    <button class="btn-out" onclick="doLogout()">Salir</button>
+  </div>
+
+  <!-- DASHBOARD GERENTE -->
+  <div class="sec show" id="sec-dash">
+    <div style="padding:4px 0 14px">
+      <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase">Panel de</div>
+      <div style="font-size:20px;font-weight:800" id="g-nombre">Gerente</div>
+    </div>
+    <div class="stats3">
+      <div class="sbox"><div class="sv" style="color:var(--accent)" id="g-vend">0</div><div class="sl">Vendedores</div></div>
+      <div class="sbox"><div class="sv" style="color:var(--green)" id="g-leads">0</div><div class="sl">Leads totales</div></div>
+      <div class="sbox"><div class="sv" style="color:var(--hot)" id="g-hot">0</div><div class="sl">Calientes</div></div>
+    </div>
+    <div class="stats4">
+      <div class="sbox"><div class="sv" style="color:var(--new)" id="g-n">0</div><div class="sl">Nuevos</div></div>
+      <div class="sbox"><div class="sv" style="color:var(--warm)" id="g-t">0</div><div class="sl">Tibios</div></div>
+      <div class="sbox"><div class="sv" style="color:var(--hot)" id="g-c">0</div><div class="sl">Calientes</div></div>
+      <div class="sbox"><div class="sv" style="color:var(--cold)" id="g-f">0</div><div class="sl">Fríos</div></div>
+    </div>
+    <div class="stitle">Pipeline del equipo</div>
+    <div style="background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:14px">
+      <div style="font-size:10px;color:var(--muted);margin-bottom:4px">VALOR TOTAL ESTIMADO</div>
+      <div style="font-size:26px;font-weight:800;color:var(--green)" id="g-pipeline">$0</div>
+    </div>
+    <div class="stitle">Leads calientes del equipo</div>
+    <div id="g-hot-list"></div>
+  </div>
+
+  <!-- EQUIPO -->
+  <div class="sec" id="sec-equipo">
+    <div style="font-size:18px;font-weight:800;margin-bottom:14px">Mi Equipo</div>
+    <div id="equipo-list"></div>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div class="sec" id="sec-score">
+    <div style="font-size:18px;font-weight:800;margin-bottom:6px">Scoreboard 🏆</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Ranking por leads calientes</div>
+    <div id="score-list"></div>
+  </div>
+
+  <!-- REPORTES -->
+  <div class="sec" id="sec-reportes">
+    <div style="font-size:18px;font-weight:800;margin-bottom:14px">Reportes</div>
+    <div id="reportes-list"></div>
+  </div>
+
+  <!-- MÓDULOS DEL EQUIPO -->
+  <div class="sec" id="sec-modulos">
+    <div style="font-size:18px;font-weight:800;margin-bottom:6px">Módulos del equipo</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Activa o desactiva funciones por vendedor</div>
+    <div id="modulos-list"></div>
+  </div>
+</div>
+
+<!-- MODAL: Ver vendedor detalle -->
+<div class="overlay" id="m-vend">
+  <div class="modal">
+    <div class="mtitle"><span id="mv-nombre">Vendedor</span><button onclick="closeM('m-vend')" style="background:none;border:none;color:var(--muted);font-size:18px">✕</button></div>
+    <div id="mv-content"></div>
+  </div>
+</div>
+
+<nav class="bnav">
+  <button class="nb active" id="nb-dash" onclick="setTab('dash')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Dashboard</span></button>
+  <button class="nb" id="nb-equipo" onclick="setTab('equipo')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span>Equipo</span></button>
+  <button class="nb" id="nb-score" onclick="setTab('score')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    <span>Ranking</span></button>
+  <button class="nb" id="nb-reportes" onclick="setTab('reportes')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Reportes</span></button>
+  <button class="nb" id="nb-modulos" onclick="setTab('modulos')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    <span>Módulos</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SURL='https://txsxvzklrwugezdirjld.supabase.co';
+const SKEY='sb_publishable_LM6bM3xHDAHQQLju9IlTDg_T3baR80O';
+const sb=supabase.createClient(SURL,SKEY);
+
+let CU=null, vendedores=[], allLeads=[];
+
+async function doLogin(){
+  const email=document.getElementById('lemail').value.trim().toLowerCase();
+  const pass=document.getElementById('lpass').value.trim();
+  const btn=document.getElementById('btnlogin');
+  setErr('');
+  if(!email||!pass){setErr('Ingresa correo y contraseña.');return;}
+  btn.textContent='Verificando…';btn.disabled=true;
+  try{
+    const today=new Date().toISOString().slice(0,10);
+    const{data,error}=await sb.from('usuarios_prospectia').select('*').eq('email',email).eq('password',pass).single();
+    btn.textContent='Acceder →';btn.disabled=false;
+    if(error||!data){setErr('Correo o contraseña incorrectos.');return;}
+    if(!data.activo){setErr('Cuenta inactiva.');return;}
+    if(data.fecha_vencimiento<today){setErr('Suscripción vencida.');return;}
+    if(data.rol!=='gerente'){setErr('Acceso no autorizado para este rol.');return;}
+    localStorage.setItem('pia_g_s',email);
+    CU=data;launch(data);
+  }catch(e){btn.textContent='Acceder →';btn.disabled=false;setErr('Error de conexión.');}
+}
+function setErr(m){const e=document.getElementById('lerr');e.textContent=m;e.style.display=m?'block':'none';}
+
+async function doLogout(){
+  localStorage.removeItem('pia_g_s');CU=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login').style.display='flex';
+}
+
+async function launch(u){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('g-nombre').textContent=u.nombre.split(' ')[0]+' — '+u.empresa_nombre;
+  await loadData();
+}
+
+window.onload=async()=>{
+  document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  const s=localStorage.getItem('pia_g_s');if(!s)return;
+  const today=new Date().toISOString().slice(0,10);
+  try{
+    const{data}=await sb.from('usuarios_prospectia').select('*').eq('email',s).single();
+    if(data&&data.activo&&data.fecha_vencimiento>=today&&data.rol==='gerente'){CU=data;launch(data);}
+    else localStorage.removeItem('pia_g_s');
+  }catch(e){localStorage.removeItem('pia_g_s');}
+};
+
+async function loadData(){
+  // Cargar vendedores del mismo empresa_id
+  const{data:vd}=await sb.from('usuarios_prospectia').select('*').eq('empresa_id',CU.empresa_id).eq('rol','vendedor');
+  vendedores=vd||[];
+  // Cargar todos los leads de la empresa
+  const{data:ld}=await sb.from('leads').select('*').eq('empresa_id',CU.empresa_id);
+  allLeads=ld||[];
+  renderDash();renderEquipo();renderScore();renderReportes();renderModulos();
+}
+
+function renderDash(){
+  document.getElementById('g-vend').textContent=vendedores.length;
+  document.getElementById('g-leads').textContent=allLeads.length;
+  document.getElementById('g-hot').textContent=allLeads.filter(l=>l.temperatura==='caliente').length;
+  ['nuevo','tibio','caliente','frio'].forEach(t=>{
+    const map={nuevo:'n',tibio:'t',caliente:'c',frio:'f'};
+    document.getElementById('g-'+map[t]).textContent=allLeads.filter(l=>l.temperatura===t).length;
+  });
+  const pipeline=allLeads.reduce((s,l)=>s+(l.valor||0),0);
+  document.getElementById('g-pipeline').textContent='$'+pipeline.toLocaleString('es-MX');
+  const hot=allLeads.filter(l=>l.temperatura==='caliente');
+  document.getElementById('g-hot-list').innerHTML=hot.length?hot.slice(0,8).map(l=>{
+    const v=vendedores.find(x=>x.id===l.vendedor_id);
+    return`<div class="lmini">
+      <div><div class="lmini-name">${l.nombre}</div><div class="lmini-meta">👤 ${v?.nombre||'—'} · 📦 ${l.producto||'—'}</div></div>
+      <span class="tbadge tb-caliente">🔥 Caliente</span>
+    </div>`;
+  }).join(''):'<div style="color:var(--muted);font-size:12px;padding:10px 0">Sin leads calientes</div>';
+}
+
+function renderEquipo(){
+  const el=document.getElementById('equipo-list');
+  if(!vendedores.length){el.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:30px">Sin vendedores registrados</div>';return;}
+  el.innerHTML=vendedores.map(v=>{
+    const vLeads=allLeads.filter(l=>l.vendedor_id===v.id);
+    const counts={nuevo:vLeads.filter(l=>l.temperatura==='nuevo').length,tibio:vLeads.filter(l=>l.temperatura==='tibio').length,caliente:vLeads.filter(l=>l.temperatura==='caliente').length,frio:vLeads.filter(l=>l.temperatura==='frio').length};
+    const pipeline=vLeads.reduce((s,l)=>s+(l.valor||0),0);
+    return`<div class="vcard">
+      <div class="vcard-hd">
+        <div><div class="vname">${v.nombre}</div><div class="vmeta">${v.email} · ${vLeads.length} leads</div></div>
+        <button onclick="verVendedor('${v.id}')" style="background:var(--accentd);border:1px solid var(--accentm);border-radius:8px;padding:5px 10px;color:var(--accent);font-size:11px;font-weight:700">Ver leads</button>
+      </div>
+      <div class="v-stats">
+        <div class="vsbox"><div class="vsv" style="color:var(--new)">${counts.nuevo}</div><div class="vsl">Nuevos</div></div>
+        <div class="vsbox"><div class="vsv" style="color:var(--warm)">${counts.tibio}</div><div class="vsl">Tibios</div></div>
+        <div class="vsbox"><div class="vsv" style="color:var(--hot)">${counts.caliente}</div><div class="vsl">🔥</div></div>
+        <div class="vsbox"><div class="vsv" style="color:var(--cold)">${counts.frio}</div><div class="vsl">Fríos</div></div>
+      </div>
+      ${pipeline>0?`<div style="font-size:12px;color:var(--green);font-weight:700">Pipeline: $${pipeline.toLocaleString('es-MX')}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function verVendedor(id){
+  const v=vendedores.find(x=>x.id===id);if(!v)return;
+  const vLeads=allLeads.filter(l=>l.vendedor_id===id);
+  document.getElementById('mv-nombre').textContent=v.nombre;
+  document.getElementById('mv-content').innerHTML=`
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${v.email}</div>
+    <div class="stats4" style="margin-bottom:14px">
+      <div class="sbox"><div class="sv" style="color:var(--new)">${vLeads.filter(l=>l.temperatura==='nuevo').length}</div><div class="sl">Nuevos</div></div>
+      <div class="sbox"><div class="sv" style="color:var(--warm)">${vLeads.filter(l=>l.temperatura==='tibio').length}</div><div class="sl">Tibios</div></div>
+      <div class="sbox"><div class="sv" style="color:var(--hot)">${vLeads.filter(l=>l.temperatura==='caliente').length}</div><div class="sl">🔥</div></div>
+      <div class="sbox"><div class="sv" style="color:var(--cold)">${vLeads.filter(l=>l.temperatura==='frio').length}</div><div class="sl">Fríos</div></div>
+    </div>
+    ${vLeads.map(l=>`<div class="lmini" style="margin-bottom:6px">
+      <div><div class="lmini-name">${l.nombre}</div><div class="lmini-meta">📦 ${l.producto||'—'} ${l.valor?'· $'+Number(l.valor).toLocaleString('es-MX'):''}</div></div>
+      <span class="tbadge tb-${l.temperatura}">${tLabel(l.temperatura)}</span>
+    </div>`).join('')}`;
+  document.getElementById('m-vend').classList.add('show');
+}
+
+function renderScore(){
+  const ranked=vendedores.map(v=>{
+    const vLeads=allLeads.filter(l=>l.vendedor_id===v.id);
+    return{...v,total:vLeads.length,hot:vLeads.filter(l=>l.temperatura==='caliente').length,pipeline:vLeads.reduce((s,l)=>s+(l.valor||0),0)};
+  }).sort((a,b)=>b.hot-a.hot||b.total-a.total);
+  const el=document.getElementById('score-list');
+  if(!ranked.length){el.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:30px">Sin vendedores</div>';return;}
+  el.innerHTML=ranked.map((v,i)=>`
+    <div class="rank-card">
+      <div class="rank-num ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n'}">${i+1}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:700">${v.nombre}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${v.total} leads · ${v.hot} calientes</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:15px;font-weight:800;color:var(--hot)">${v.hot} 🔥</div>
+        ${v.pipeline>0?`<div style="font-size:10px;color:var(--green)">$${(v.pipeline/1000).toFixed(0)}k</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function renderReportes(){
+  const el=document.getElementById('reportes-list');
+  const total=allLeads.length;
+  if(!total&&!vendedores.length){el.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:30px">Sin datos aún</div>';return;}
+  const temps=['caliente','tibio','nuevo','frio'];
+  const tempLabels={caliente:'🔥 Calientes',tibio:'⚡ Tibios',nuevo:'🆕 Nuevos',frio:'❄️ Fríos'};
+  const tempColors={caliente:'var(--hot)',tibio:'var(--warm)',nuevo:'var(--new)',frio:'var(--cold)'};
+  el.innerHTML=`
+    <div class="rcard">
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px">Distribución de leads</div>
+      ${temps.map(t=>{
+        const n=allLeads.filter(l=>l.temperatura===t).length;
+        const pct=total?Math.round((n/total)*100):0;
+        return`<div class="rbar-wrap">
+          <div class="rbar-label"><span style="color:${tempColors[t]}">${tempLabels[t]}</span><span>${n} (${pct}%)</span></div>
+          <div class="rbar-bg"><div class="rbar-fill" style="width:${pct}%;background:${tempColors[t]}"></div></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="rcard">
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px">Leads por vendedor</div>
+      ${vendedores.map(v=>{
+        const n=allLeads.filter(l=>l.vendedor_id===v.id).length;
+        const pct=total?Math.round((n/total)*100):0;
+        return`<div class="rbar-wrap">
+          <div class="rbar-label"><span>${v.nombre.split(' ')[0]}</span><span>${n} leads (${pct}%)</span></div>
+          <div class="rbar-bg"><div class="rbar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="rcard">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px">Pipeline total del equipo</div>
+      <div style="font-size:24px;font-weight:800;color:var(--green)">$${allLeads.reduce((s,l)=>s+(l.valor||0),0).toLocaleString('es-MX')}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">${total} leads en total</div>
+    </div>`;
+}
+
+function renderModulos(){
+  const el=document.getElementById('modulos-list');
+  if(!vendedores.length){el.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:30px">Sin vendedores</div>';return;}
+  const mods=[{key:'agenda',label:'Agenda y citas',desc:'Calendario con recordatorios'},{key:'ia',label:'Coach IA',desc:'Mensajes y estrategias con IA'},{key:'notas',label:'Notas',desc:'Bloc de notas personal'},{key:'envios',label:'Envíos masivos',desc:'WhatsApp masivo'}];
+  el.innerHTML=vendedores.map(v=>{
+    const vm=v.modulos||{};
+    return`<div style="background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:10px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--accent)">${v.nombre}</div>
+      ${mods.map(m=>`<div class="mod-row">
+        <div class="mod-info"><div class="mn">${m.label}</div><div class="md">${m.desc}</div></div>
+        <label class="toggle">
+          <input type="checkbox" ${vm[m.key]?'checked':''} onchange="toggleMod('${v.id}','${m.key}',this.checked)"/>
+          <span class="slider"></span>
+        </label>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+async function toggleMod(userId,modKey,val){
+  const v=vendedores.find(x=>x.id===userId);if(!v)return;
+  const mods={...(v.modulos||{}),[modKey]:val};
+  const{error}=await sb.from('usuarios_prospectia').update({modulos:mods}).eq('id',userId);
+  if(error){showToast('Error al actualizar','err');return;}
+  v.modulos=mods;
+  showToast(val?'Módulo activado ✓':'Módulo desactivado','ok');
+}
+
+function setTab(t){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('show'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+t).classList.add('show');
+  const nb=document.getElementById('nb-'+t);if(nb)nb.classList.add('active');
+}
+function closeM(id){document.getElementById(id).classList.remove('show');}
+function showToast(msg,type='ok'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function tLabel(t){return{nuevo:'🆕 Nuevo',tibio:'⚡ Tibio',caliente:'🔥 Caliente',frio:'❄️ Frío'}[t]||t;}
+function fmt(d){if(!d)return'—';const[y,m,day]=d.split('-');return`${day}/${m}/${y}`;}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');}));
+</script>
+</body>
+</html>

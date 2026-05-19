@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ProspectIA — Super Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#06080C;--s1:#0D1018;--s2:#131720;--s3:#1A2030;--border:#1E2535;--accent:#6C63FF;--accentd:#6C63FF18;--accentm:#6C63FF40;--green:#00E5A0;--greend:#00E5A015;--hot:#FF3B5C;--warm:#FF9F0A;--cold:#3B9EFF;--new:#A78BFA;--text:#EEF0FF;--muted:#4A566E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh}
+input,select,textarea{font-family:'Syne',sans-serif;outline:none;color:var(--text)}
+button{font-family:'Syne',sans-serif;cursor:pointer}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--s2)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* LOGIN */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#6C63FF12 0%,transparent 60%)}
+.lcard{width:100%;max-width:400px;background:var(--s1);border:1px solid var(--border);border-radius:22px;padding:36px}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.logo-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),#A78BFA);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.logo-text{font-size:20px;font-weight:800}.logo-text span{color:var(--accent)}
+.logo-badge{font-size:10px;background:#FF9F0A20;border:1px solid #FF9F0A50;border-radius:20px;padding:2px 10px;color:var(--warm);font-weight:700;margin-left:6px}
+.lf{margin-bottom:14px}
+.lf label{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:6px}
+.lf input{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:12px 13px;font-size:14px;transition:border-color .2s}
+.lf input:focus{border-color:var(--accent)}
+.btn-login{width:100%;background:linear-gradient(135deg,var(--accent),#A78BFA);border:none;border-radius:12px;padding:14px;color:#fff;font-weight:800;font-size:15px;transition:all .2s;margin-top:4px}
+.btn-login:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 24px #6C63FF35}
+.btn-login:disabled{background:var(--s3);color:var(--muted);transform:none;box-shadow:none}
+.lerr{background:#FF3B5C15;border:1px solid #FF3B5C40;border-radius:9px;padding:9px 13px;font-size:12px;color:var(--hot);margin-bottom:12px;display:none}
+
+/* APP LAYOUT */
+#app{display:none;min-height:100vh;display:none}
+.sidebar{position:fixed;top:0;left:0;width:220px;height:100vh;background:var(--s1);border-right:1px solid var(--border);padding:20px 0;display:flex;flex-direction:column;z-index:50}
+.sb-logo{padding:0 18px 20px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.sb-logo .brand{font-size:16px;font-weight:800}.sb-logo .brand span{color:var(--accent)}
+.sb-logo .role{font-size:10px;color:var(--warm);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.sb-nav{flex:1;padding:0 10px}
+.sb-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;color:var(--muted);padding:10px 10px;border-radius:10px;font-size:13px;font-weight:600;transition:all .15s;text-align:left;margin-bottom:2px;cursor:pointer}
+.sb-btn:hover{background:var(--s2);color:var(--text)}
+.sb-btn.active{background:var(--accentd);color:var(--accent)}
+.sb-btn svg{width:17px;height:17px;flex-shrink:0}
+.sb-footer{padding:14px 18px;border-top:1px solid var(--border)}
+.sb-user{font-size:12px;color:var(--muted);margin-bottom:8px}
+.btn-out{width:100%;background:none;border:1px solid var(--border);border-radius:9px;padding:8px;color:var(--muted);font-size:12px;transition:all .15s}
+.btn-out:hover{border-color:var(--hot);color:var(--hot)}
+
+.main{margin-left:220px;padding:28px;min-height:100vh}
+.page{display:none}
+.page.show{display:block;animation:fu .2s ease}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.page-title{font-size:24px;font-weight:800;margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.sc{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:18px 20px}
+.sc .sv{font-size:30px;font-weight:800;margin-bottom:4px}
+.sc .sl{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase}
+
+/* SECTION HEADER */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-hdr h3{font-size:15px;font-weight:700}
+.btn-new{background:linear-gradient(135deg,var(--accent),#A78BFA);border:none;border-radius:10px;padding:9px 18px;color:#fff;font-weight:700;font-size:13px;transition:all .2s}
+.btn-new:hover{transform:translateY(-1px);box-shadow:0 6px 20px #6C63FF35}
+
+/* TABLE */
+.tbl-wrap{background:var(--s1);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:24px}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--s2);border-bottom:1px solid var(--border)}
+th{padding:12px 16px;font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;text-align:left}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--s2)}
+td{padding:12px 16px;font-size:13px;vertical-align:middle}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.badge-ok{background:var(--greend);color:var(--green);border:1px solid #00E5A040}
+.badge-off{background:#FF3B5C15;color:var(--hot);border:1px solid #FF3B5C40}
+.badge-warn{background:#FF9F0A15;color:var(--warm);border:1px solid #FF9F0A40}
+.badge-v{background:var(--accentd);color:var(--accent);border:1px solid var(--accentm)}
+.badge-g{background:#00C2A815;color:#00C2A8;border:1px solid #00C2A840}
+
+/* ACTION BTNS */
+.abtn{border:none;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s}
+.abtn-on{background:var(--greend);color:var(--green);border:1px solid #00E5A040}
+.abtn-on:hover{background:var(--green);color:#000}
+.abtn-off{background:#FF3B5C15;color:var(--hot);border:1px solid #FF3B5C40}
+.abtn-off:hover{background:var(--hot);color:#fff}
+.abtn-edit{background:var(--s3);color:var(--muted);border:1px solid var(--border)}
+.abtn-edit:hover{color:var(--text);border-color:var(--text)}
+.abtn-dev{background:#3B9EFF15;color:var(--cold);border:1px solid #3B9EFF35;font-size:10px}
+.abtn-dev:hover{background:var(--cold);color:#000}
+
+/* MODALS */
+.overlay{position:fixed;inset:0;background:#00000095;z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.modal{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto}
+.mtitle{font-size:17px;font-weight:800;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+.mf{margin-bottom:14px}
+.mf label{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:6px}
+.mf input,.mf select{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:11px 13px;font-size:14px;transition:border-color .2s}
+.mf input:focus,.mf select:focus{border-color:var(--accent)}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-save{flex:1;background:linear-gradient(135deg,var(--accent),#A78BFA);border:none;border-radius:11px;padding:13px;color:#fff;font-weight:800;font-size:14px}
+.btn-cnl{background:var(--s3);border:1px solid var(--border);border-radius:11px;padding:13px 20px;color:var(--muted);font-size:14px}
+
+/* MÓDULOS TOGGLE */
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.mod-item{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
+.mod-label{font-size:12px;font-weight:600}
+.mod-desc{font-size:10px;color:var(--muted);margin-top:1px}
+.toggle{position:relative;width:36px;height:20px;cursor:pointer;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--s3);border-radius:10px;transition:.3s}
+.slider:before{content:'';position:absolute;height:14px;width:14px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+input:checked+.slider{background:var(--accent)}
+input:checked+.slider:before{transform:translateX(16px)}
+
+/* PRECIOS */
+.precio-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.precio-info .pn{font-size:14px;font-weight:700}
+.precio-info .pd{font-size:11px;color:var(--muted)}
+.precio-input{background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:8px 12px;color:var(--text);font-family:'DM Mono',monospace;font-size:15px;font-weight:700;width:140px;text-align:right}
+.precio-input:focus{border-color:var(--accent)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;padding:10px 20px;border-radius:30px;font-size:13px;font-weight:700;z-index:999;display:none;white-space:nowrap}
+.toast.ok{background:var(--green);color:#000}
+.toast.err{background:var(--hot);color:#fff}
+.toast.info{background:var(--accent);color:#fff}
+
+/* EMPRESAS */
+.empresa-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s}
+.empresa-card:hover{border-color:var(--accent)}
+
+@media(max-width:900px){
+  .sidebar{width:60px;padding:16px 0}
+  .sb-logo,.sb-footer,.sb-btn span{display:none}
+  .sb-btn{justify-content:center;padding:12px}
+  .main{margin-left:60px;padding:20px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="lcard">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-text">Prospect<span>IA</span> <span class="logo-badge">SUPER ADMIN</span></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">Panel de control maestro</div>
+      </div>
+    </div>
+    <div class="lerr" id="lerr"></div>
+    <div class="lf"><label>Correo admin</label><input type="email" id="lemail" placeholder="admin@correo.com"/></div>
+    <div class="lf"><label>Contraseña</label><input type="password" id="lpass" placeholder="••••••••"/></div>
+    <button class="btn-login" id="btnlogin" onclick="doLogin()">Acceder al panel →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="brand">Prospect<span>IA</span></div>
+      <div class="role">Super Admin</div>
+    </div>
+    <div class="sb-nav">
+      <button class="sb-btn active" id="sb-dashboard" onclick="setPage('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="sb-btn" id="sb-empresas" onclick="setPage('empresas')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        <span>Empresas</span>
+      </button>
+      <button class="sb-btn" id="sb-usuarios" onclick="setPage('usuarios')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Usuarios</span>
+      </button>
+      <button class="sb-btn" id="sb-precios" onclick="setPage('precios')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Precios</span>
+      </button>
+      <button class="sb-btn" id="sb-leads" onclick="setPage('leads')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>Todos los leads</span>
+      </button>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-user" id="sb-user-name">Admin</div>
+      <button class="btn-out" onclick="doLogout()">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page show" id="page-dashboard">
+      <div class="page-title">Dashboard General</div>
+      <div class="page-sub">Vista global de ProspectIA</div>
+      <div class="stats-grid">
+        <div class="sc"><div class="sv" style="color:var(--accent)" id="d-empresas">0</div><div class="sl">Empresas activas</div></div>
+        <div class="sc"><div class="sv" style="color:var(--green)" id="d-usuarios">0</div><div class="sl">Usuarios totales</div></div>
+        <div class="sc"><div class="sv" style="color:var(--warm)" id="d-leads">0</div><div class="sl">Leads en sistema</div></div>
+        <div class="sc"><div class="sv" style="color:var(--hot)" id="d-vencen">0</div><div class="sl">Vencen esta semana</div></div>
+      </div>
+      <div class="sec-hdr"><h3>Últimas empresas registradas</h3></div>
+      <div id="dash-empresas-list"></div>
+      <div class="sec-hdr" style="margin-top:20px"><h3>Usuarios que vencen pronto</h3></div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Nombre</th><th>Empresa</th><th>Plan</th><th>Vence</th><th>Estado</th></tr></thead>
+        <tbody id="dash-vencen-tbl"></tbody></table>
+      </div>
+    </div>
+
+    <!-- EMPRESAS -->
+    <div class="page" id="page-empresas">
+      <div class="page-title">Empresas</div>
+      <div class="page-sub">Clientes que contratan ProspectIA para su equipo</div>
+      <div class="sec-hdr">
+        <h3 id="emp-count">0 empresas</h3>
+        <button class="btn-new" onclick="openEmpresa()">+ Nueva empresa</button>
+      </div>
+      <div id="empresas-list"></div>
+    </div>
+
+    <!-- USUARIOS -->
+    <div class="page" id="page-usuarios">
+      <div class="page-title">Usuarios</div>
+      <div class="page-sub">Gerentes y vendedores de todas las empresas</div>
+      <div class="sec-hdr">
+        <div style="display:flex;gap:8px">
+          <select id="u-filter-empresa" onchange="renderUsuarios()" style="background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:8px 12px;color:var(--text);font-size:13px">
+            <option value="">Todas las empresas</option>
+          </select>
+          <select id="u-filter-rol" onchange="renderUsuarios()" style="background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:8px 12px;color:var(--text);font-size:13px">
+            <option value="">Todos los roles</option>
+            <option value="gerente">Gerentes</option>
+            <option value="vendedor">Vendedores</option>
+          </select>
+        </div>
+        <button class="btn-new" onclick="openUsuario()">+ Nuevo usuario</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Empresa</th><th>Plan</th><th>Vence</th><th>Estado</th><th>Módulos</th><th>Acciones</th></tr></thead>
+          <tbody id="usuarios-tbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PRECIOS -->
+    <div class="page" id="page-precios">
+      <div class="page-title">Precios y Módulos</div>
+      <div class="page-sub">Define el costo de cada módulo. Tú decides lo que cobra cada cliente.</div>
+      <div style="background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">💡 ¿Cómo funciona?</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7">Estos son los precios de referencia. Cuando agregas un usuario, defines manualmente su plan y precio. Puedes cobrar diferente a cada cliente según lo que negocies con él.</div>
+      </div>
+      <div id="precios-list"></div>
+      <button onclick="savePrecios()" style="background:linear-gradient(135deg,var(--accent),#A78BFA);border:none;border-radius:12px;padding:14px 28px;color:#fff;font-weight:800;font-size:15px;margin-top:8px">💾 Guardar precios de referencia</button>
+    </div>
+
+    <!-- TODOS LOS LEADS -->
+    <div class="page" id="page-leads">
+      <div class="page-title">Todos los Leads</div>
+      <div class="page-sub">Vista global de leads en todas las empresas</div>
+      <div class="stats-grid">
+        <div class="sc"><div class="sv" style="color:var(--new)" id="al-n">0</div><div class="sl">Nuevos</div></div>
+        <div class="sc"><div class="sv" style="color:var(--warm)" id="al-t">0</div><div class="sl">Tibios</div></div>
+        <div class="sc"><div class="sv" style="color:var(--hot)" id="al-c">0</div><div class="sl">Calientes</div></div>
+        <div class="sc"><div class="sv" style="color:var(--cold)" id="al-f">0</div><div class="sl">Fríos</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Nombre</th><th>Empresa</th><th>Vendedor</th><th>Temperatura</th><th>Producto</th><th>Valor</th></tr></thead>
+          <tbody id="leads-tbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL: Nueva/Editar Empresa -->
+<div class="overlay" id="m-empresa">
+  <div class="modal">
+    <div class="mtitle"><span id="me-title">Nueva Empresa</span><button onclick="closeM('m-empresa')" style="background:none;border:none;color:var(--muted);font-size:20px">✕</button></div>
+    <input type="hidden" id="me-id"/>
+    <div class="mf"><label>Nombre de la empresa</label><input type="text" id="me-nombre" placeholder="Distribuidora Norteña SA"/></div>
+    <div class="mrow">
+      <div class="mf"><label>Ciudad</label><input type="text" id="me-ciudad" placeholder="León, Guanajuato"/></div>
+      <div class="mf"><label>Sector</label><input type="text" id="me-sector" placeholder="Ventas B2B"/></div>
+    </div>
+    <div class="mf"><label>Notas internas</label><input type="text" id="me-notas" placeholder="Ej: 5 vendedores, pagó anual…"/></div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn-cnl" onclick="closeM('m-empresa')">Cancelar</button>
+      <button class="btn-save" onclick="saveEmpresa()">Guardar empresa</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Nuevo/Editar Usuario -->
+<div class="overlay" id="m-usuario">
+  <div class="modal">
+    <div class="mtitle"><span id="mu-title">Nuevo Usuario</span><button onclick="closeM('m-usuario')" style="background:none;border:none;color:var(--muted);font-size:20px">✕</button></div>
+    <input type="hidden" id="mu-id"/>
+    <div class="mrow">
+      <div class="mf"><label>Nombre completo</label><input type="text" id="mu-nombre" placeholder="Juan Pérez"/></div>
+      <div class="mf"><label>Rol</label>
+        <select id="mu-rol"><option value="vendedor">Vendedor</option><option value="gerente">Gerente</option></select>
+      </div>
+    </div>
+    <div class="mf"><label>Correo electrónico</label><input type="email" id="mu-email" placeholder="juan@empresa.com"/></div>
+    <div class="mrow">
+      <div class="mf"><label>Contraseña</label><input type="text" id="mu-pass" placeholder="Elige una contraseña"/></div>
+      <div class="mf"><label>Empresa</label>
+        <select id="mu-empresa"></select>
+      </div>
+    </div>
+    <div class="mrow">
+      <div class="mf"><label>Plan</label>
+        <select id="mu-plan"><option value="basico">Básico (solo CRM)</option><option value="standard">Standard</option><option value="completo">Completo</option><option value="personalizado">Personalizado</option></select>
+      </div>
+      <div class="mf"><label>Precio mensual ($MXN)</label><input type="number" id="mu-precio" placeholder="1500"/></div>
+    </div>
+    <div class="mrow">
+      <div class="mf"><label>Fecha de pago</label><input type="date" id="mu-pago"/></div>
+      <div class="mf"><label>Fecha vencimiento</label><input type="date" id="mu-vence"/></div>
+    </div>
+    <div class="mf"><label>Notas internas</label><input type="text" id="mu-notas" placeholder="Ej: Pagó BBVA el martes…"/></div>
+    <div class="mf"><label>Estado</label>
+      <select id="mu-activo"><option value="true">✅ Activo</option><option value="false">❌ Inactivo</option></select>
+    </div>
+    <!-- MÓDULOS -->
+    <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;margin-top:4px">Módulos activados</div>
+    <div class="mod-grid">
+      <div class="mod-item"><div><div class="mod-label">📅 Agenda</div><div class="mod-desc">Citas y recordatorios</div></div><label class="toggle"><input type="checkbox" id="mod-agenda"/><span class="slider"></span></label></div>
+      <div class="mod-item"><div><div class="mod-label">⚡ Coach IA</div><div class="mod-desc">Mensajes con IA</div></div><label class="toggle"><input type="checkbox" id="mod-ia"/><span class="slider"></span></label></div>
+      <div class="mod-item"><div><div class="mod-label">📝 Notas</div><div class="mod-desc">Bloc de notas</div></div><label class="toggle"><input type="checkbox" id="mod-notas"/><span class="slider"></span></label></div>
+      <div class="mod-item"><div><div class="mod-label">📲 Envíos</div><div class="mod-desc">WhatsApp masivo</div></div><label class="toggle"><input type="checkbox" id="mod-envios"/><span class="slider"></span></label></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn-cnl" onclick="closeM('m-usuario')">Cancelar</button>
+      <button class="btn-save" onclick="saveUsuario()">Guardar usuario</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ CONFIG ══
+const SURL='https://txsxvzklrwugezdirjld.supabase.co';
+const SKEY='sb_publishable_LM6bM3xHDAHQQLju9IlTDg_T3baR80O';
+const sb=supabase.createClient(SURL,SKEY);
+
+// CREDENCIALES ADMIN — SOLO JORGE
+const ADMIN_EMAIL='incubadora.de.negocios.empresas@gmail.com';
+const ADMIN_PASS='24w80Jorge1357.';
+
+let empresas=[],usuarios=[],allLeads=[];
+let precios={base:500,agenda:200,ia:300,notas:100,envios:400};
+
+// ══ AUTH ══
+function doLogin(){
+  const email=document.getElementById('lemail').value.trim().toLowerCase();
+  const pass=document.getElementById('lpass').value.trim();
+  setErr('');
+  if(!email||!pass){setErr('Ingresa correo y contraseña.');return;}
+  if(email!==ADMIN_EMAIL.toLowerCase()||pass!==ADMIN_PASS){setErr('Credenciales incorrectas.');return;}
+  sessionStorage.setItem('pia_admin','1');
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('sb-user-name').textContent='Jorge Meza';
+  loadAll();
+}
+function setErr(m){const e=document.getElementById('lerr');e.textContent=m;e.style.display=m?'block':'none';}
+function doLogout(){sessionStorage.removeItem('pia_admin');document.getElementById('app').style.display='none';document.getElementById('login').style.display='flex';}
+
+window.onload=()=>{
+  document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  if(sessionStorage.getItem('pia_admin')){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';document.getElementById('sb-user-name').textContent='Jorge Meza';loadAll();}
+  loadPrecios();
+};
+
+// ══ LOAD ALL ══
+async function loadAll(){
+  const[{data:e},{data:u},{data:l}]=await Promise.all([
+    sb.from('empresas_prospectia').select('*').order('created_at',{ascending:false}),
+    sb.from('usuarios_prospectia').select('*').order('created_at',{ascending:false}),
+    sb.from('leads').select('*').order('created_at',{ascending:false})
+  ]);
+  empresas=e||[];usuarios=u||[];allLeads=l||[];
+  renderDash();renderEmpresas();renderUsuarios();renderLeadsTbl();
+  // Fill empresa selects
+  const sel=[document.getElementById('mu-empresa'),document.getElementById('u-filter-empresa')];
+  sel[0].innerHTML=empresas.map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');
+  sel[1].innerHTML='<option value="">Todas las empresas</option>'+empresas.map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');
+}
+
+// ══ DASHBOARD ══
+function renderDash(){
+  const today=new Date().toISOString().slice(0,10);
+  const in7=new Date();in7.setDate(in7.getDate()+7);const in7s=in7.toISOString().slice(0,10);
+  const activas=empresas.filter(e=>usuarios.some(u=>u.empresa_id===e.id&&u.activo&&u.fecha_vencimiento>=today));
+  document.getElementById('d-empresas').textContent=activas.length;
+  document.getElementById('d-usuarios').textContent=usuarios.length;
+  document.getElementById('d-leads').textContent=allLeads.length;
+  const vencen=usuarios.filter(u=>u.activo&&u.fecha_vencimiento>=today&&u.fecha_vencimiento<=in7s);
+  document.getElementById('d-vencen').textContent=vencen.length;
+  // Últimas empresas
+  document.getElementById('dash-empresas-list').innerHTML=empresas.slice(0,4).map(e=>{
+    const n=usuarios.filter(u=>u.empresa_id===e.id).length;
+    return`<div class="empresa-card" onclick="setPage('empresas')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:14px;font-weight:700">${e.nombre}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">${e.ciudad||'—'} · ${n} usuario${n!==1?'s':''}</div></div>
+        <div style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace">${fmt(e.created_at?.slice(0,10))}</div>
+      </div>
+    </div>`;
+  }).join('');
+  // Vencen pronto
+  document.getElementById('dash-vencen-tbl').innerHTML=vencen.map(u=>{
+    const emp=empresas.find(e=>e.id===u.empresa_id);
+    return`<tr><td><strong>${u.nombre}</strong></td><td>${emp?.nombre||'—'}</td><td>${u.plan||'—'}</td><td style="color:var(--warm);font-family:'DM Mono',monospace">${fmt(u.fecha_vencimiento)}</td><td><span class="badge badge-warn">Por vencer</span></td></tr>`;
+  }).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">Nadie vence esta semana 🎉</td></tr>';
+}
+
+// ══ EMPRESAS ══
+function renderEmpresas(){
+  document.getElementById('emp-count').textContent=`${empresas.length} empresa${empresas.length!==1?'s':''}`;
+  const el=document.getElementById('empresas-list');
+  if(!empresas.length){el.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:30px">Sin empresas registradas</div>';return;}
+  el.innerHTML=empresas.map(e=>{
+    const usrs=usuarios.filter(u=>u.empresa_id===e.id);
+    const activos=usrs.filter(u=>u.activo).length;
+    return`<div class="empresa-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:15px;font-weight:700">${e.nombre}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">${e.ciudad||'—'} · ${e.sector||'—'}</div>
+          ${e.notas?`<div style="font-size:11px;color:var(--muted);margin-top:3px">${e.notas}</div>`:''}
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px">${usrs.length} usuarios · ${activos} activos</div>
+          <div style="display:flex;gap:6px;justify-content:flex-end">
+            <button class="abtn abtn-edit" onclick="editEmpresa('${e.id}')">✏️ Editar</button>
+            <button class="abtn abtn-edit" onclick="verUsuariosEmpresa('${e.id}')">👥 Ver usuarios</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openEmpresa(emp=null){
+  document.getElementById('me-id').value=emp?.id||'';
+  document.getElementById('me-title').textContent=emp?'Editar Empresa':'Nueva Empresa';
+  document.getElementById('me-nombre').value=emp?.nombre||'';
+  document.getElementById('me-ciudad').value=emp?.ciudad||'';
+  document.getElementById('me-sector').value=emp?.sector||'';
+  document.getElementById('me-notas').value=emp?.notas||'';
+  document.getElementById('m-empresa').classList.add('show');
+}
+function editEmpresa(id){openEmpresa(empresas.find(e=>e.id===id));}
+
+async function saveEmpresa(){
+  const id=document.getElementById('me-id').value;
+  const nombre=document.getElementById('me-nombre').value.trim();
+  if(!nombre){showToast('El nombre es obligatorio','err');return;}
+  const p={nombre,ciudad:document.getElementById('me-ciudad').value.trim()||null,sector:document.getElementById('me-sector').value.trim()||null,notas:document.getElementById('me-notas').value.trim()||null};
+  const{error}=id?await sb.from('empresas_prospectia').update(p).eq('id',id):await sb.from('empresas_prospectia').insert([p]);
+  if(error){showToast('Error: '+error.message,'err');return;}
+  showToast(id?'Empresa actualizada ✓':'Empresa creada ✓','ok');
+  closeM('m-empresa');loadAll();
+}
+
+function verUsuariosEmpresa(id){
+  document.getElementById('u-filter-empresa').value=id;
+  setPage('usuarios');renderUsuarios();
+}
+
+// ══ USUARIOS ══
+function renderUsuarios(){
+  const empF=document.getElementById('u-filter-empresa').value;
+  const rolF=document.getElementById('u-filter-rol').value;
+  let list=usuarios;
+  if(empF)list=list.filter(u=>u.empresa_id===empF);
+  if(rolF)list=list.filter(u=>u.rol===rolF);
+  const today=new Date().toISOString().slice(0,10);
+  const in7=new Date();in7.setDate(in7.getDate()+7);const in7s=in7.toISOString().slice(0,10);
+  const tbody=document.getElementById('usuarios-tbl');
+  if(!list.length){tbody.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px">Sin usuarios</td></tr>';return;}
+  tbody.innerHTML=list.map(u=>{
+    const emp=empresas.find(e=>e.id===u.empresa_id);
+    const vencido=u.fecha_vencimiento<today;
+    const porVencer=!vencido&&u.fecha_vencimiento<=in7s;
+    const mods=u.modulos||{};
+    const modStr=[mods.agenda?'📅':'',mods.ia?'⚡':'',mods.notas?'📝':'',mods.envios?'📲':''].filter(Boolean).join(' ')||'—';
+    let badge=u.activo&&!vencido?`<span class="badge badge-ok">Activo</span>`:vencido?`<span class="badge badge-off">Vencido</span>`:`<span class="badge badge-off">Inactivo</span>`;
+    if(porVencer&&u.activo)badge=`<span class="badge badge-warn">Por vencer</span>`;
+    return`<tr>
+      <td><strong>${u.nombre}</strong>${u.notas?`<br/><span style="font-size:10px;color:var(--muted)">${u.notas}</span>`:''}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:11px">${u.email}</td>
+      <td>${u.rol==='gerente'?`<span class="badge badge-g">Gerente</span>`:`<span class="badge badge-v">Vendedor</span>`}</td>
+      <td>${emp?.nombre||'—'}</td>
+      <td>${u.plan||'—'} ${u.precio_mensual?`<br/><span style="color:var(--green);font-size:11px">$${Number(u.precio_mensual).toLocaleString('es-MX')}/mes</span>`:''}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:11px;color:${vencido?'var(--hot)':porVencer?'var(--warm)':'var(--muted)'}">${fmt(u.fecha_vencimiento)}</td>
+      <td>${badge}</td>
+      <td style="font-size:13px">${modStr}</td>
+      <td>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          ${!u.activo||vencido?`<button class="abtn abtn-on" onclick="toggleUser('${u.id}',true)">✅ Activar</button>`:`<button class="abtn abtn-off" onclick="toggleUser('${u.id}',false)">❌ Desactivar</button>`}
+          <button class="abtn abtn-edit" onclick="editUsuario('${u.id}')">✏️</button>
+          ${u.dispositivo_id?`<button class="abtn abtn-dev" onclick="resetDev('${u.id}')">🔄 Reset</button>`:''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openUsuario(u=null){
+  document.getElementById('mu-id').value=u?.id||'';
+  document.getElementById('mu-title').textContent=u?'Editar Usuario':'Nuevo Usuario';
+  document.getElementById('mu-nombre').value=u?.nombre||'';
+  document.getElementById('mu-rol').value=u?.rol||'vendedor';
+  document.getElementById('mu-email').value=u?.email||'';
+  document.getElementById('mu-pass').value=u?.password||'';
+  document.getElementById('mu-empresa').value=u?.empresa_id||empresas[0]?.id||'';
+  document.getElementById('mu-plan').value=u?.plan||'basico';
+  document.getElementById('mu-precio').value=u?.precio_mensual||'';
+  document.getElementById('mu-pago').value=u?.fecha_pago||'';
+  document.getElementById('mu-vence').value=u?.fecha_vencimiento||getDefaultVence();
+  document.getElementById('mu-notas').value=u?.notas||'';
+  document.getElementById('mu-activo').value=u?String(u.activo):'true';
+  const m=u?.modulos||{};
+  document.getElementById('mod-agenda').checked=!!m.agenda;
+  document.getElementById('mod-ia').checked=!!m.ia;
+  document.getElementById('mod-notas').checked=!!m.notas;
+  document.getElementById('mod-envios').checked=!!m.envios;
+  document.getElementById('m-usuario').classList.add('show');
+}
+function editUsuario(id){openUsuario(usuarios.find(u=>u.id===id));}
+
+async function saveUsuario(){
+  const id=document.getElementById('mu-id').value;
+  const nombre=document.getElementById('mu-nombre').value.trim();
+  const email=document.getElementById('mu-email').value.trim().toLowerCase();
+  const pass=document.getElementById('mu-pass').value.trim();
+  if(!nombre||!email||!pass){showToast('Nombre, correo y contraseña obligatorios','err');return;}
+  const modulos={agenda:document.getElementById('mod-agenda').checked,ia:document.getElementById('mod-ia').checked,notas:document.getElementById('mod-notas').checked,envios:document.getElementById('mod-envios').checked};
+  const p={nombre,email,password:pass,rol:document.getElementById('mu-rol').value,empresa_id:document.getElementById('mu-empresa').value,plan:document.getElementById('mu-plan').value,precio_mensual:document.getElementById('mu-precio').value?Number(document.getElementById('mu-precio').value):null,fecha_pago:document.getElementById('mu-pago').value||null,fecha_vencimiento:document.getElementById('mu-vence').value,notas:document.getElementById('mu-notas').value.trim()||null,activo:document.getElementById('mu-activo').value==='true',modulos};
+  const{error}=id?await sb.from('usuarios_prospectia').update(p).eq('id',id):await sb.from('usuarios_prospectia').insert([p]);
+  if(error){showToast('Error: '+error.message,'err');return;}
+  showToast(id?'Usuario actualizado ✓':'Usuario creado ✓','ok');
+  closeM('m-usuario');loadAll();
+}
+
+async function toggleUser(id,estado){
+  await sb.from('usuarios_prospectia').update({activo:estado}).eq('id',id);
+  showToast(estado?'Usuario activado ✓':'Usuario desactivado','ok');
+  loadAll();
+}
+
+async function resetDev(id){
+  await sb.from('usuarios_prospectia').update({dispositivo_id:null}).eq('id',id);
+  showToast('Dispositivo liberado ✓','ok');
+  loadAll();
+}
+
+// ══ PRECIOS ══
+const MODS_DEF=[{key:'base',label:'Plan base (CRM)',desc:'Registro y clasificación de leads'},{key:'agenda',label:'Agenda y citas',desc:'Calendario + recordatorios'},{key:'ia',label:'Coach IA',desc:'Mensajes y estrategias con IA'},{key:'notas',label:'Notas',desc:'Bloc de notas personal'},{key:'envios',label:'Envíos masivos',desc:'WhatsApp masivo'}];
+
+function renderPrecios(){
+  document.getElementById('precios-list').innerHTML=MODS_DEF.map(m=>`
+    <div class="precio-card">
+      <div class="precio-info"><div class="pn">${m.label}</div><div class="pd">${m.desc}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:12px;color:var(--muted)">$</span>
+        <input class="precio-input" type="number" id="p-${m.key}" value="${precios[m.key]||0}" placeholder="0"/>
+        <span style="font-size:11px;color:var(--muted)">/mes</span>
+      </div>
+    </div>`).join('');
+}
+
+function loadPrecios(){const s=localStorage.getItem('pia_precios');if(s)precios=JSON.parse(s);renderPrecios();}
+function savePrecios(){
+  MODS_DEF.forEach(m=>{precios[m.key]=Number(document.getElementById('p-'+m.key).value)||0;});
+  localStorage.setItem('pia_precios',JSON.stringify(precios));
+  showToast('Precios guardados ✓','ok');
+}
+
+// ══ LEADS GLOBAL ══
+function renderLeadsTbl(){
+  ['nuevo','tibio','caliente','frio'].forEach(t=>{const map={nuevo:'n',tibio:'t',caliente:'c',frio:'f'};document.getElementById('al-'+map[t]).textContent=allLeads.filter(l=>l.temperatura===t).length;});
+  const tbody=document.getElementById('leads-tbl');
+  const tc={nuevo:'var(--new)',tibio:'var(--warm)',caliente:'var(--hot)',frio:'var(--cold)'};
+  if(!allLeads.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">Sin leads</td></tr>';return;}
+  tbody.innerHTML=allLeads.slice(0,100).map(l=>{
+    const emp=empresas.find(e=>e.id===l.empresa_id);
+    const vend=usuarios.find(u=>u.id===l.vendedor_id);
+    return`<tr>
+      <td><strong>${l.nombre}</strong></td>
+      <td>${emp?.nombre||'—'}</td>
+      <td>${vend?.nombre||'—'}</td>
+      <td><span style="color:${tc[l.temperatura]||'var(--muted)'}">● ${tLabel(l.temperatura)}</span></td>
+      <td>${l.producto||'—'}</td>
+      <td style="color:var(--green)">${l.valor?'$'+Number(l.valor).toLocaleString('es-MX'):'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ══ UTILS ══
+function setPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('show'));
+  document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('show');
+  const sb=document.getElementById('sb-'+p);if(sb)sb.classList.add('active');
+}
+function closeM(id){document.getElementById(id).classList.remove('show');}
+function showToast(msg,type='ok'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;t.style.display='block';setTimeout(()=>t.style.display='none',3200);}
+function getDefaultVence(){const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,10);}
+function tLabel(t){return{nuevo:'🆕 Nuevo',tibio:'⚡ Tibio',caliente:'🔥 Caliente',frio:'❄️ Frío'}[t]||t;}
+function fmt(d){if(!d)return'—';const[y,m,day]=d.split('-');return`${day}/${m}/${y}`;}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');}));
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ProspectIA</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07090F;color:#EEF0FF;font-family:'Syne',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#6C63FF15 0%,transparent 60%)}
+.logo-icon{width:60px;height:60px;background:linear-gradient(135deg,#6C63FF,#A78BFA);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px}
+h1{font-size:26px;font-weight:800;text-align:center;margin-bottom:6px}
+h1 span{color:#6C63FF}
+p{font-size:13px;color:#4E5A7A;text-align:center;margin-bottom:36px}
+.btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px}
+.btn{display:block;padding:16px;border-radius:14px;text-align:center;text-decoration:none;font-weight:700;font-size:15px;transition:all .2s}
+.btn-v{background:linear-gradient(135deg,#6C63FF,#A78BFA);color:#fff}
+.btn-v:hover{transform:translateY(-2px);box-shadow:0 8px 24px #6C63FF35}
+.btn-g{background:#0E1118;border:1px solid #212840;color:#00C2A8}
+.btn-g:hover{border-color:#00C2A8;transform:translateY(-1px)}
+.btn-a{background:#0E1118;border:1px solid #212840;color:#FF9F0A}
+.btn-a:hover{border-color:#FF9F0A;transform:translateY(-1px)}
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;margin-left:6px;font-weight:600}
+.badge-v{background:#6C63FF20;color:#A78BFA}
+.badge-g{background:#00C2A815;color:#00C2A8}
+.badge-a{background:#FF9F0A15;color:#FF9F0A}
+footer{margin-top:32px;font-size:11px;color:#4E5A7A}
+</style>
+</head>
+<body>
+  <div class="logo-icon">⚡</div>
+  <h1>Prospect<span>IA</span></h1>
+  <p>Selecciona tu tipo de acceso</p>
+  <div class="btns">
+    <a href="/vendedor.html" class="btn btn-v">
+      Soy Vendedor <span class="badge badge-v">VENDEDOR</span>
+    </a>
+    <a href="/gerente.html" class="btn btn-g">
+      Soy Gerente <span class="badge badge-g">GERENTE</span>
+    </a>
+    <a href="/admin.html" class="btn btn-a">
+      Panel Admin <span class="badge badge-a">ADMIN</span>
+    </a>
+  </div>
+  <footer>ProspectIA © 2026 — Incubadora Digital León</footer>
+</body>
+</html>
